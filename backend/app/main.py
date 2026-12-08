@@ -16,7 +16,7 @@ app = FastAPI(
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 
 
-# Initialize embedding and semantic search services
+# Initialize services
 embedding_service = EmbeddingService()
 semantic_search = SemanticSearch()
 
@@ -28,6 +28,10 @@ class SearchRequest(BaseModel):
     top_k: int = 3
 
 
+# --------------------------------------------------
+# HOME ENDPOINT
+# --------------------------------------------------
+
 @app.get("/")
 def home():
 
@@ -37,6 +41,10 @@ def home():
     }
 
 
+# --------------------------------------------------
+# HEALTH CHECK
+# --------------------------------------------------
+
 @app.get("/health")
 def health_check():
 
@@ -45,20 +53,21 @@ def health_check():
     }
 
 
+# --------------------------------------------------
+# PDF EXTRACTION AND CHUNKING
+# --------------------------------------------------
+
 @app.post("/documents/extract")
 async def extract_document(file: UploadFile = File(...)):
 
-    # Validate filename
     if not file.filename:
         raise HTTPException(
             status_code=400,
             detail="Filename is missing."
         )
 
-    # Read uploaded file
     pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
-    # Validate file size
     if len(pdf_bytes) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
@@ -86,20 +95,21 @@ async def extract_document(file: UploadFile = File(...)):
         await file.close()
 
 
+# --------------------------------------------------
+# PDF EMBEDDING GENERATION
+# --------------------------------------------------
+
 @app.post("/documents/embed")
 async def embed_document(file: UploadFile = File(...)):
 
-    # Validate filename
     if not file.filename:
         raise HTTPException(
             status_code=400,
             detail="Filename is missing."
         )
 
-    # Read uploaded file
     pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
-    # Validate file size
     if len(pdf_bytes) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
@@ -108,18 +118,18 @@ async def embed_document(file: UploadFile = File(...)):
 
     try:
 
-        # Step 1: Extract, clean and chunk the PDF
+        # Step 1: Extract, clean and chunk PDF
         document = process_pdf(
             pdf_bytes=pdf_bytes,
             filename=file.filename
         )
 
-        # Step 2: Generate embeddings for all chunks
+        # Step 2: Generate embeddings
         embedded_chunks = embedding_service.embed_chunks(
             document["chunks"]
         )
 
-        # Step 3: Return chunks and embeddings
+        # Step 3: Return embedded chunks
         return {
             "filename": document["filename"],
             "total_chunks": len(embedded_chunks),
@@ -142,11 +152,16 @@ async def embed_document(file: UploadFile = File(...)):
         await file.close()
 
 
+# --------------------------------------------------
+# SEMANTIC SEARCH
+# --------------------------------------------------
+
 @app.post("/search/semantic")
 def semantic_search_endpoint(request: SearchRequest):
 
     try:
 
+        # Search for the most relevant chunks
         results = semantic_search.search(
             query=request.query,
             embedded_chunks=request.embedded_chunks,
