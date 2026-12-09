@@ -1,7 +1,9 @@
 from typing import List, Dict
 
-import numpy as np
-from sklearn.metrics.pairwise import cosine_similarity
+from sqlalchemy.orm import Session
+
+from backend.app.database import engine
+from backend.app.models import DocumentChunk
 
 from backend.app.embeddings.embedding_model import EmbeddingModel
 
@@ -15,52 +17,63 @@ class SemanticSearch:
     def search(
         self,
         query: str,
-        embedded_chunks: List[Dict],
         top_k: int = 3
     ) -> List[Dict]:
 
         """
-        Retrieve the most relevant chunks
-        using cosine similarity.
+        Retrieve relevant document chunks directly
+        from PostgreSQL using pgvector.
         """
 
+        # Step 1: Validate query
         if not query or not query.strip():
             raise ValueError("Search query cannot be empty.")
 
         if top_k <= 0:
             raise ValueError("top_k must be positive.")
 
-        if not embedded_chunks:
-            return []
-
+        # Step 2: Generate query embedding
         query_embedding = (
             self.embedding_model.generate_embedding(query)
         )
 
-        document_embeddings = np.array([
-            chunk["embedding"]
-            for chunk in embedded_chunks
-        ])
+        # Step 3: Connect to PostgreSQL
+        with Session(engine) as session:
 
-        query_vector = np.array(query_embedding).reshape(1, -1)
-
-        similarities = cosine_similarity(
-            query_vector,
-            document_embeddings
-        )[0]
-
-        ranked_indices = np.argsort(similarities)[::-1]
-
-        results = []
-
-        for index in ranked_indices[:top_k]:
-
-            result = embedded_chunks[index].copy()
-
-            result["similarity_score"] = float(
-                similarities[index]
+            # Step 4: Calculate cosine distance in PostgreSQL
+            distance = DocumentChunk.embedding.cosine_distance(
+                query_embedding
             )
 
-            results.append(result)
+            # Step 5: Retrieve chunks and their distances
+            rows = (
+                session.query(
+                    DocumentChunk,
+                    distance.label("cosine_distance")
+                )
+                .order_by(distance)
+                .limit(top_k)
+                .all()
+            )
 
-        return results
+            # Step 6: Prepare results
+            results = []
+
+            for chunk, cosine_distance in rows:
+
+                result = {
+                    "chunk_id": chunk.chunk_id,
+                    "document_name": chunk.document.filename,
+                    "page_number": chunk.page_number,
+                    "chunk_index": chunk.chunk_index,
+                    "text": chunk.text,
+                    "character_count": chunk.character_count,
+
+                    "similarity_score": float(
+                        1 - cosine_distance
+                    )
+                }
+
+                results.append(result)
+
+            return results

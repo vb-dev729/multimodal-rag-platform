@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from backend.app.ingestion.document_processor import process_pdf
 from backend.app.embeddings.embedding_service import EmbeddingService
 from backend.app.embeddings.semantic_search import SemanticSearch
-
+from backend.app.services.document_store import save_document
 
 app = FastAPI(
     title="Multimodal RAG Platform",
@@ -24,7 +24,6 @@ semantic_search = SemanticSearch()
 # Request model for semantic search
 class SearchRequest(BaseModel):
     query: str
-    embedded_chunks: list[dict]
     top_k: int = 3
 
 
@@ -129,15 +128,23 @@ async def embed_document(file: UploadFile = File(...)):
             document["chunks"]
         )
 
-        # Step 3: Return embedded chunks
+        # Step 3: Store document and embeddings in PostgreSQL
+        storage_result = save_document(
+            filename=document["filename"],
+            total_pages=document["total_pages"],
+            embedded_chunks=embedded_chunks
+        )
+
+        # Step 4: Return storage information
         return {
             "filename": document["filename"],
+            "total_pages": document["total_pages"],
             "total_chunks": len(embedded_chunks),
             "embedding_dimension": (
                 embedding_service.embedding_model
                 .get_embedding_dimension()
             ),
-            "embedded_chunks": embedded_chunks
+            "database_storage": storage_result
         }
 
     except ValueError as error:
@@ -161,15 +168,14 @@ def semantic_search_endpoint(request: SearchRequest):
 
     try:
 
-        # Search for the most relevant chunks
         results = semantic_search.search(
             query=request.query,
-            embedded_chunks=request.embedded_chunks,
             top_k=request.top_k
         )
 
         return {
             "query": request.query,
+            "total_results": len(results),
             "results": results
         }
 
