@@ -5,6 +5,9 @@ from backend.app.ingestion.document_processor import process_pdf
 from backend.app.embeddings.embedding_service import EmbeddingService
 from backend.app.embeddings.semantic_search import SemanticSearch
 from backend.app.services.document_store import save_document
+from backend.app.embeddings.hybrid_search import HybridSearch
+from backend.app.embeddings.hybrid_search import HybridSearch
+from backend.app.embeddings.reranker import Reranker
 
 app = FastAPI(
     title="Multimodal RAG Platform",
@@ -19,13 +22,18 @@ MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 # Initialize services
 embedding_service = EmbeddingService()
 semantic_search = SemanticSearch()
-
+hybrid_search = HybridSearch()
+reranker = Reranker()
 
 # Request model for semantic search
 class SearchRequest(BaseModel):
     query: str
     top_k: int = 3
 
+class RerankSearchRequest(BaseModel):
+    query: str
+    top_k: int = 3
+    candidate_k: int = 20
 
 # --------------------------------------------------
 # HOME ENDPOINT
@@ -185,3 +193,82 @@ def semantic_search_endpoint(request: SearchRequest):
             status_code=400,
             detail=str(error)
         )
+
+    
+# --------------------------------------------------
+# HYBRID SEARCH
+# --------------------------------------------------
+
+@app.post("/search/hybrid")
+def hybrid_search_endpoint(request: SearchRequest):
+
+    try:
+
+        results = hybrid_search.search(
+            query=request.query,
+            top_k=request.top_k
+        )
+
+        return {
+            "query": request.query,
+            "total_results": len(results),
+            "results": results
+        }
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+@app.post("/search/reranked")
+def search_reranked(request: RerankSearchRequest):
+
+    if request.candidate_k <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="candidate_k must be positive."
+        )
+
+    if request.top_k <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="top_k must be positive."
+        )
+
+    if request.top_k > request.candidate_k:
+        raise HTTPException(
+            status_code=400,
+            detail="top_k cannot exceed candidate_k."
+        )
+
+    try:
+
+        # Step 1: Retrieve candidates using Hybrid Search
+        candidates = hybrid_search.search(
+            query=request.query,
+            top_k=request.candidate_k
+        )
+
+        # Step 2: Rerank retrieved candidates
+        results = reranker.rerank(
+            query=request.query,
+            documents=candidates,
+            top_k=request.top_k
+        )
+
+        return {
+            "query": request.query,
+            "total_candidates": len(candidates),
+            "total_results": len(results),
+            "results": results
+        }
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )    
+    

@@ -15,7 +15,7 @@ class EmbeddingModel:
         self.model = SentenceTransformer(model_name)
 
         self.embedding_dimension = (
-            self.model.get_sentence_embedding_dimension()
+            self.model.get_embedding_dimension()
         )
 
     def generate_embedding(self, text: str) -> List[float]:
