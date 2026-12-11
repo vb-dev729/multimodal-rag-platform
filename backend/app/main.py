@@ -8,7 +8,11 @@ from backend.app.services.document_store import save_document
 from backend.app.embeddings.hybrid_search import HybridSearch
 from backend.app.embeddings.hybrid_search import HybridSearch
 from backend.app.embeddings.reranker import Reranker
-
+from backend.app.services.context_builder import ContextBuilder
+from backend.app.services.prompt_builder import PromptBuilder
+from backend.app.services.llm_service import LLMService
+from backend.app.services.relevance_checker import RelevanceChecker
+from backend.app.services.citation_validator import CitationValidator
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
@@ -24,6 +28,11 @@ embedding_service = EmbeddingService()
 semantic_search = SemanticSearch()
 hybrid_search = HybridSearch()
 reranker = Reranker()
+context_builder = ContextBuilder()
+prompt_builder = PromptBuilder()
+llm_service = LLMService()
+relevance_checker = RelevanceChecker(min_score=-2.0)
+citation_validator = CitationValidator()
 
 # Request model for semantic search
 class SearchRequest(BaseModel):
@@ -271,4 +280,108 @@ def search_reranked(request: RerankSearchRequest):
             status_code=400,
             detail=str(error)
         )    
+
+@app.post("/ask")
+def ask_question(request: RerankSearchRequest):
+
+    if not request.query.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query cannot be empty."
+        )
+
+    if request.candidate_k <= 0 or request.top_k <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="candidate_k and top_k must be positive."
+        )
+
+    if request.top_k > request.candidate_k:
+        raise HTTPException(
+            status_code=400,
+            detail="top_k cannot exceed candidate_k."
+        )
+
+    try:
+
+        # Step 1: Hybrid retrieval
+        candidates = hybrid_search.search(
+            query=request.query,
+            top_k=request.candidate_k
+        )
+
+        if not candidates:
+            return {
+                "query": request.query,
+                "answer": (
+                    "The provided documents do not contain "
+                    "sufficient information to answer this question."
+                ),
+                "sources": []
+            }
+
+        # Step 2: Cross-Encoder reranking
+        results = reranker.rerank(
+            query=request.query,
+            documents=candidates,
+            top_k=request.top_k
+        )
+        if not relevance_checker.is_relevant(results):
+            return {
+                "query": request.query,
+                "answer": "The provided documents do not contain sufficient relevant information to answer this question.",
+                "total_sources": 0,
+                "sources": []
+        }
+        
+        # Step 3: Context construction
+        context = context_builder.build_context(results)
+
+        # Step 4: Prompt construction
+        prompt = prompt_builder.build_prompt(
+            query=request.query,
+            context=context
+        )
+
+        # Step 5: Gemini generation
+        answer = llm_service.generate_answer(prompt)
+        
+
+        # Step 6: Prepare source metadata
+        sources = []
+
+        for index, result in enumerate(results, start=1):
+
+            sources.append({
+                "source": f"Source {index}",
+                "document_name": result["document_name"],
+                "page_number": result["page_number"],
+                "chunk_id": result["chunk_id"]
+            })
+
+        citation_result = citation_validator.validate(
+            answer=answer,
+            sources=sources
+        )
+        return {
+            "query": request.query,
+            "answer": answer,
+            "total_sources": len(sources),
+            "sources": sources,
+            "citation_validation": citation_result
+        }
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=502,
+            detail="LLM generation failed. Check API configuration and try again."
+        )
     
