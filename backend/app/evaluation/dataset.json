@@ -1,0 +1,74 @@
+[
+    {
+        "query_id": "Q1",
+        "query": "What does the Arithmetic Logic Unit (ALU) do?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_7_chunk_0",
+            "DSCA-PartA.pdf_page_9_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q2",
+        "query": "What are the main components of a computer system?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_3_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q3",
+        "query": "What is the difference between computer architecture and organization?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_6_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q4",
+        "query": "What is an Instruction Set Architecture (ISA)?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_4_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q5",
+        "query": "What are the functions of the CPU?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_8_chunk_0",
+            "DSCA-PartA.pdf_page_9_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q6",
+        "query": "What are the different types of memory in a computer?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_10_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q7",
+        "query": "What are the functional units of a computer?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_7_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q8",
+        "query": "What are the different types of buses in a computer system?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_11_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q9",
+        "query": "What are the steps involved in an instruction cycle?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_12_chunk_0"
+        ]
+    },
+    {
+        "query_id": "Q10",
+        "query": "What factors influence computer performance?",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_13_chunk_0"
+        ]
+    }
+]

@@ -1,48 +1,61 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.app.ingestion.document_processor import process_pdf
 from backend.app.embeddings.embedding_service import EmbeddingService
 from backend.app.embeddings.semantic_search import SemanticSearch
 from backend.app.services.document_store import save_document
 from backend.app.embeddings.hybrid_search import HybridSearch
-from backend.app.embeddings.hybrid_search import HybridSearch
 from backend.app.embeddings.reranker import Reranker
+
 from backend.app.services.context_builder import ContextBuilder
 from backend.app.services.prompt_builder import PromptBuilder
 from backend.app.services.llm_service import LLMService
 from backend.app.services.relevance_checker import RelevanceChecker
 from backend.app.services.citation_validator import CitationValidator
+
+
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
-    version="0.3.0"
+    version="0.4.0"
 )
 
 
-MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
+MAX_FILE_SIZE = 20 * 1024 * 1024
 
 
-# Initialize services
+# --------------------------------------------------
+# INITIALIZE SERVICES
+# --------------------------------------------------
+
 embedding_service = EmbeddingService()
 semantic_search = SemanticSearch()
 hybrid_search = HybridSearch()
 reranker = Reranker()
+
 context_builder = ContextBuilder()
 prompt_builder = PromptBuilder()
 llm_service = LLMService()
+
 relevance_checker = RelevanceChecker(min_score=-2.0)
 citation_validator = CitationValidator()
 
-# Request model for semantic search
+
+# --------------------------------------------------
+# REQUEST MODELS
+# --------------------------------------------------
+
 class SearchRequest(BaseModel):
-    query: str
-    top_k: int = 3
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=3, gt=0)
+
 
 class RerankSearchRequest(BaseModel):
-    query: str
-    top_k: int = 3
-    candidate_k: int = 20
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=3, gt=0)
+    candidate_k: int = Field(default=20, gt=0)
+
 
 # --------------------------------------------------
 # HOME ENDPOINT
@@ -50,7 +63,6 @@ class RerankSearchRequest(BaseModel):
 
 @app.get("/")
 def home():
-
     return {
         "message": "Welcome to Multimodal RAG Platform",
         "status": "Backend is running"
@@ -63,7 +75,6 @@ def home():
 
 @app.get("/health")
 def health_check():
-
     return {
         "status": "healthy"
     }
@@ -82,15 +93,14 @@ async def extract_document(file: UploadFile = File(...)):
             detail="Filename is missing."
         )
 
-    pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
-
-    if len(pdf_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="File size exceeds the 20 MB limit."
-        )
-
     try:
+        pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
+
+        if len(pdf_bytes) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="File size exceeds the 20 MB limit."
+            )
 
         result = process_pdf(
             pdf_bytes=pdf_bytes,
@@ -100,19 +110,17 @@ async def extract_document(file: UploadFile = File(...)):
         return result
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
     finally:
-
         await file.close()
 
 
 # --------------------------------------------------
-# PDF EMBEDDING GENERATION
+# PDF EMBEDDING GENERATION AND DATABASE STORAGE
 # --------------------------------------------------
 
 @app.post("/documents/embed")
@@ -124,15 +132,14 @@ async def embed_document(file: UploadFile = File(...)):
             detail="Filename is missing."
         )
 
-    pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
-
-    if len(pdf_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail="File size exceeds the 20 MB limit."
-        )
-
     try:
+        pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
+
+        if len(pdf_bytes) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="File size exceeds the 20 MB limit."
+            )
 
         # Step 1: Extract, clean and chunk PDF
         document = process_pdf(
@@ -145,7 +152,7 @@ async def embed_document(file: UploadFile = File(...)):
             document["chunks"]
         )
 
-        # Step 3: Store document and embeddings in PostgreSQL
+        # Step 3: Store document and embeddings
         storage_result = save_document(
             filename=document["filename"],
             total_pages=document["total_pages"],
@@ -165,26 +172,23 @@ async def embed_document(file: UploadFile = File(...)):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
     finally:
-
         await file.close()
 
 
 # --------------------------------------------------
-# SEMANTIC SEARCH
+# DENSE / SEMANTIC SEARCH
 # --------------------------------------------------
 
 @app.post("/search/semantic")
 def semantic_search_endpoint(request: SearchRequest):
 
     try:
-
         results = semantic_search.search(
             query=request.query,
             top_k=request.top_k
@@ -197,13 +201,12 @@ def semantic_search_endpoint(request: SearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
-    
+
 # --------------------------------------------------
 # HYBRID SEARCH
 # --------------------------------------------------
@@ -212,7 +215,6 @@ def semantic_search_endpoint(request: SearchRequest):
 def hybrid_search_endpoint(request: SearchRequest):
 
     try:
-
         results = hybrid_search.search(
             query=request.query,
             top_k=request.top_k
@@ -225,26 +227,18 @@ def hybrid_search_endpoint(request: SearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
+
+# --------------------------------------------------
+# HYBRID SEARCH + CROSS-ENCODER RERANKING
+# --------------------------------------------------
+
 @app.post("/search/reranked")
 def search_reranked(request: RerankSearchRequest):
-
-    if request.candidate_k <= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="candidate_k must be positive."
-        )
-
-    if request.top_k <= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="top_k must be positive."
-        )
 
     if request.top_k > request.candidate_k:
         raise HTTPException(
@@ -253,14 +247,13 @@ def search_reranked(request: RerankSearchRequest):
         )
 
     try:
-
         # Step 1: Retrieve candidates using Hybrid Search
         candidates = hybrid_search.search(
             query=request.query,
             top_k=request.candidate_k
         )
 
-        # Step 2: Rerank retrieved candidates
+        # Step 2: Rerank candidates using Cross-Encoder
         results = reranker.rerank(
             query=request.query,
             documents=candidates,
@@ -275,11 +268,15 @@ def search_reranked(request: RerankSearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
-        )    
+        )
+
+
+# --------------------------------------------------
+# RAG QUESTION ANSWERING
+# --------------------------------------------------
 
 @app.post("/ask")
 def ask_question(request: RerankSearchRequest):
@@ -290,12 +287,6 @@ def ask_question(request: RerankSearchRequest):
             detail="Query cannot be empty."
         )
 
-    if request.candidate_k <= 0 or request.top_k <= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="candidate_k and top_k must be positive."
-        )
-
     if request.top_k > request.candidate_k:
         raise HTTPException(
             status_code=400,
@@ -303,7 +294,6 @@ def ask_question(request: RerankSearchRequest):
         )
 
     try:
-
         # Step 1: Hybrid retrieval
         candidates = hybrid_search.search(
             query=request.query,
@@ -317,41 +307,61 @@ def ask_question(request: RerankSearchRequest):
                     "The provided documents do not contain "
                     "sufficient information to answer this question."
                 ),
-                "sources": []
+                "total_sources": 0,
+                "sources": [],
+                "citation_validation": {
+                    "valid": True,
+                    "valid_citations": [],
+                    "invalid_citations": []
+                }
             }
 
         # Step 2: Cross-Encoder reranking
-        results = reranker.rerank(
+        reranked_results = reranker.rerank(
             query=request.query,
             documents=candidates,
             top_k=request.top_k
         )
-        if not relevance_checker.is_relevant(results):
+
+        # Step 3: Filter irrelevant results
+        relevant_results = relevance_checker.filter_relevant(
+            reranked_results
+        )
+
+        if not relevant_results:
             return {
                 "query": request.query,
-                "answer": "The provided documents do not contain sufficient relevant information to answer this question.",
+                "answer": (
+                    "The provided documents do not contain "
+                    "sufficient relevant information to answer this question."
+                ),
                 "total_sources": 0,
-                "sources": []
-        }
-        
-        # Step 3: Context construction
-        context = context_builder.build_context(results)
+                "sources": [],
+                "citation_validation": {
+                    "valid": True,
+                    "valid_citations": [],
+                    "invalid_citations": []
+                }
+            }
 
-        # Step 4: Prompt construction
+        # Step 4: Build context using relevant documents only
+        context = context_builder.build_context(
+            relevant_results
+        )
+
+        # Step 5: Build grounded prompt
         prompt = prompt_builder.build_prompt(
             query=request.query,
             context=context
         )
 
-        # Step 5: Gemini generation
+        # Step 6: Generate answer using Gemini
         answer = llm_service.generate_answer(prompt)
-        
 
-        # Step 6: Prepare source metadata
+        # Step 7: Prepare source metadata
         sources = []
 
-        for index, result in enumerate(results, start=1):
-
+        for index, result in enumerate(relevant_results, start=1):
             sources.append({
                 "source": f"Source {index}",
                 "document_name": result["document_name"],
@@ -359,10 +369,13 @@ def ask_question(request: RerankSearchRequest):
                 "chunk_id": result["chunk_id"]
             })
 
+        # Step 8: Validate citations
         citation_result = citation_validator.validate(
             answer=answer,
             sources=sources
         )
+
+        # Step 9: Return final response
         return {
             "query": request.query,
             "answer": answer,
@@ -372,16 +385,16 @@ def ask_question(request: RerankSearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
     except Exception:
-
         raise HTTPException(
             status_code=502,
-            detail="LLM generation failed. Check API configuration and try again."
+            detail=(
+                "RAG answer generation failed. "
+                "Check the backend logs and API configuration."
+            )
         )
-    
