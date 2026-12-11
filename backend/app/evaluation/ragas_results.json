@@ -1,0 +1,375 @@
+{
+    "total_queries": 10,
+    "answer_generation_model": "gemini-3.5-flash-lite",
+    "primary_evaluation_model": "openai/gpt-oss-20b",
+    "fallback_evaluation_model": "gemini-3.5-flash-lite",
+    "average_metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9307473877794227,
+        "context_precision": 0.9999999999349999,
+        "context_recall": 1.0
+    },
+    "metric_statistics": {
+        "faithfulness": {
+            "successful": 10,
+            "failed": 0,
+            "total": 10,
+            "provider_counts": {
+                "groq": 10,
+                "gemini": 0
+            }
+        },
+        "answer_relevancy": {
+            "successful": 10,
+            "failed": 0,
+            "total": 10,
+            "provider_counts": {
+                "groq": 10,
+                "gemini": 0
+            }
+        },
+        "context_precision": {
+            "successful": 10,
+            "failed": 0,
+            "total": 10,
+            "provider_counts": {
+                "groq": 10,
+                "gemini": 0
+            }
+        },
+        "context_recall": {
+            "successful": 10,
+            "failed": 0,
+            "total": 10,
+            "provider_counts": {
+                "groq": 10,
+                "gemini": 0
+            }
+        }
+    },
+    "query_results": [
+        {
+            "query_id": "Q1",
+            "query": "What does the Arithmetic Logic Unit (ALU) do?",
+            "answer": "The Arithmetic Logic Unit (ALU) performs arithmetic and logic operations [Source 1, Source 2, Source 3].",
+            "reference_answer": "The Arithmetic Logic Unit (ALU) performs arithmetic and logical operations.",
+            "retrieved_contexts": [
+                "Functional Units of a Computer\n• Input Unit – Accepts data from outside world\n• Output Unit – Sends processed data to users\n• Storage Unit – Holds data and instructions\n• Arithmetic Logic Unit (ALU) – Performs arithmetic and logic\noperations\n• Control Unit (CU) – Directs processor operations\n• Registers – Temporary storage during processing",
+                "4. CPU Organization\n• • ALU: Performs arithmetic and logic operations.\n• • Control Unit: Directs instruction execution.\n• • Registers: Temporary data storage.\n• • Diagram: Basic CPU block with labeled components.",
+                "Central Processing Unit (CPU)\n• Heart of the computer system\n• Performs arithmetic and logic operations\n• Decodes and executes instructions\n• Coordinates via control signals"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 1.0000000000000002,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999666667,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q2",
+            "query": "What are the main components of a computer system?",
+            "answer": "Based on the provided documents, the main components of a computer system are the CPU, memory, I/O (Input/Output), and buses [Source 1, Source 2].",
+            "reference_answer": "The main components of a computer system are the CPU, memory, input/output (I/O) units, and buses.",
+            "retrieved_contexts": [
+                "Summary\n• Computer organization defines how components work together\n• Architecture defines what the system does\n• Key components: CPU, memory, I/O, buses\n• Understanding both is essential for system design",
+                "1. Introduction to Computer Architecture\n• • Definition: Structure, behavior, and design of a computer system.\n• • Components: CPU, Memory, I/O, Buses.\n• • Focus: Performance, cost, power efficiency, and scalability.",
+                "Objectives\n• Understand basic components of a computer system\n• Learn how data and control flow in a computer\n• Differentiate between architecture and organization\n• Explore functional units and interconnections"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 1.0000000000000002,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.99999999995,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q3",
+            "query": "What is the difference between computer architecture and organization?",
+            "answer": "Based on the provided documents, the difference between computer architecture and organization is:\n\n* **Architecture** is the logical design and the programmer's view (such as the instruction set) and defines what the system does [Source 1, Source 2].\n* **Organization** is the physical design and hardware implementation (such as control signals, data paths, and the memory system) and defines how components work together and interact [Source 1, Source 2, Source 3].",
+            "reference_answer": "Computer architecture refers to the logical design and programmer's view of a computer, such as its instruction set. Computer organization refers to its physical design and hardware implementation, such as control signals and the memory system.",
+            "retrieved_contexts": [
+                "Summary\n• Computer organization defines how components work together\n• Architecture defines what the system does\n• Key components: CPU, memory, I/O, buses\n• Understanding both is essential for system design",
+                "Architecture vs Organization\n• Architecture: Logical design, programmer’s view (e.g., instruction set)\n• Organization: Physical design, hardware implementation (e.g., control\nsignals, memory system)",
+                "What is Computer Organization?\n• Deals with the operational structure and implementation of a\ncomputer system\n• Focuses on how hardware components interact\n• Examples: Control signals, data paths, memory hierarchy"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 0.9999999999999997,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999666667,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q4",
+            "query": "What is an Instruction Set Architecture (ISA)?",
+            "answer": "Based on the provided documents, the Instruction Set Architecture (ISA) is:\n\n* The interface between software and hardware [Source 1].\n* The definition of instructions, addressing modes, and data formats [Source 1].\n* Part of the logical design or programmer's view of the system [Source 2].",
+            "reference_answer": "Instruction Set Architecture (ISA) is the interface between software and hardware. It defines instructions, addressing modes, and data formats.",
+            "retrieved_contexts": [
+                "2. Instruction Set Architecture (ISA)\n• • Interface between software and hardware.\n• • Defines instructions, addressing modes, and data formats.\n• • Examples: Stack, Accumulator, General-purpose register-based.",
+                "Architecture vs Organization\n• Architecture: Logical design, programmer’s view (e.g., instruction set)\n• Organization: Physical design, hardware implementation (e.g., control\nsignals, memory system)"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 0.9040980845077975,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.99999999995,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q5",
+            "query": "What are the functions of the CPU?",
+            "answer": "Based on the provided documents, the functions and roles of the Central Processing Unit (CPU) include:\n\n* Serving as the heart of the computer system [Source 1].\n* Performing arithmetic and logic operations [Source 1, Source 2].\n* Decoding and executing instructions [Source 1], with instruction execution directed by the Control Unit [Source 2].\n* Coordinating via control signals [Source 1].\n* Temporarily storing data using its registers [Source 2].",
+            "reference_answer": "The CPU performs arithmetic and logical operations, decodes and executes instructions, and coordinates operations through control signals. Its main components include the ALU, Control Unit, and registers.",
+            "retrieved_contexts": [
+                "Central Processing Unit (CPU)\n• Heart of the computer system\n• Performs arithmetic and logic operations\n• Decodes and executes instructions\n• Coordinates via control signals",
+                "4. CPU Organization\n• • ALU: Performs arithmetic and logic operations.\n• • Control Unit: Directs instruction execution.\n• • Registers: Temporary data storage.\n• • Diagram: Basic CPU block with labeled components.",
+                "Functional Units of a Computer\n• Input Unit – Accepts data from outside world\n• Output Unit – Sends processed data to users\n• Storage Unit – Holds data and instructions\n• Arithmetic Logic Unit (ALU) – Performs arithmetic and logic\noperations\n• Control Unit (CU) – Directs processor operations\n• Registers – Temporary storage during processing"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 0.8395892799583425,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999666667,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q6",
+            "query": "What are the different types of memory in a computer?",
+            "answer": "Based on the provided document, the different types of memory are:\n\n* **Primary Memory:** RAM, ROM [Source 1]\n* **Secondary Memory:** Hard disk, SSD [Source 1]\n* **Cache Memory:** High-speed intermediate storage [Source 1]",
+            "reference_answer": "Computer memory includes primary memory (RAM and ROM), secondary memory (hard disks and SSDs), and cache memory. The memory hierarchy is Register, Cache, Main Memory, and Secondary Storage.",
+            "retrieved_contexts": [
+                "Memory Organization\n• Primary Memory: RAM, ROM\n• Secondary Memory: Hard disk, SSD\n• Cache Memory: High-speed intermediate storage\n• Memory hierarchy: Register → Cache → Main Memory → Secondary"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 0.7975923157437942,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q7",
+            "query": "What are the functional units of a computer?",
+            "answer": "Based on the provided documents, the functional units of a computer are:\n\n* **Input Unit** – Accepts data from the outside world [Source 1]\n* **Output Unit** – Sends processed data to users [Source 1]\n* **Storage Unit** – Holds data and instructions [Source 1]\n* **Arithmetic Logic Unit (ALU)** – Performs arithmetic and logic operations [Source 1]\n* **Control Unit (CU)** – Directs processor operations [Source 1]\n* **Registers** – Temporary storage during processing [Source 1]",
+            "reference_answer": "The functional units of a computer are the Input Unit, Output Unit, Storage Unit, Arithmetic Logic Unit (ALU), Control Unit (CU), and Registers.",
+            "retrieved_contexts": [
+                "Functional Units of a Computer\n• Input Unit – Accepts data from outside world\n• Output Unit – Sends processed data to users\n• Storage Unit – Holds data and instructions\n• Arithmetic Logic Unit (ALU) – Performs arithmetic and logic\noperations\n• Control Unit (CU) – Directs processor operations\n• Registers – Temporary storage during processing",
+                "Objectives\n• Understand basic components of a computer system\n• Learn how data and control flow in a computer\n• Differentiate between architecture and organization\n• Explore functional units and interconnections",
+                "Central Processing Unit (CPU)\n• Heart of the computer system\n• Performs arithmetic and logic operations\n• Decodes and executes instructions\n• Coordinates via control signals"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 0.9999526420759933,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.99999999995,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q8",
+            "query": "What are the different types of buses in a computer system?",
+            "answer": "Based on the provided documents, the different types of buses are:\n\n* **Data Bus**: Transfers data [Source 1].\n* **Address Bus**: Carries memory addresses [Source 1].\n* **Control Bus**: Sends control signals between components [Source 1].",
+            "reference_answer": "The three types of buses are the Data Bus, which transfers data; the Address Bus, which carries memory addresses; and the Control Bus, which sends control signals between components.",
+            "retrieved_contexts": [
+                "Bus Structure\n• Data Bus – Transfers data\n• Address Bus – Carries memory addresses\n• Control Bus – Sends control signals between components",
+                "1. Introduction to Computer Architecture\n• • Definition: Structure, behavior, and design of a computer system.\n• • Components: CPU, Memory, I/O, Buses.\n• • Focus: Performance, cost, power efficiency, and scalability.",
+                "Summary\n• Computer organization defines how components work together\n• Architecture defines what the system does\n• Key components: CPU, memory, I/O, buses\n• Understanding both is essential for system design"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 0.7662415555082971,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q9",
+            "query": "What are the steps involved in an instruction cycle?",
+            "answer": "Based on the provided document, the steps involved in an instruction cycle are:\n\n1. **Fetch** – Retrieve instruction from memory [Source 1]\n2. **Decode** – Interpret the instruction [Source 1]\n3. **Execute** – Perform the operation [Source 1]\n4. **Store** – Write the result back [Source 1]",
+            "reference_answer": "The instruction cycle consists of four steps: Fetch, Decode, Execute, and Store.",
+            "retrieved_contexts": [
+                "Instruction Cycle\n• 1. Fetch – Retrieve instruction from memory\n• 2. Decode – Interpret the instruction\n• 3. Execute – Perform the operation\n• 4. Store – Write the result back"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 1.0000000000000007,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        },
+        {
+            "query_id": "Q10",
+            "query": "What factors influence computer performance?",
+            "answer": "Based on the provided document, the factors that influence computer performance (performance factors) are:\n\n* Clock speed [Source 1]\n* Number of cores [Source 1]\n* Memory speed and size [Source 1]\n* I/O efficiency [Source 1]",
+            "reference_answer": "Computer performance is influenced by clock speed, number of processor cores, memory speed and size, and I/O efficiency.",
+            "retrieved_contexts": [
+                "Performance Factors\n• Clock speed\n• Number of cores\n• Memory speed and size\n• I/O efficiency"
+            ],
+            "metrics": {
+                "faithfulness": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "answer_relevancy": {
+                    "score": 1.0000000000000007,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_precision": {
+                    "score": 0.9999999999,
+                    "provider": "groq",
+                    "status": "success"
+                },
+                "context_recall": {
+                    "score": 1.0,
+                    "provider": "groq",
+                    "status": "success"
+                }
+            }
+        }
+    ]
+}

@@ -1,19 +1,15 @@
-from typing import List, Dict
-
-
 class RelevanceChecker:
 
-    def __init__(self, min_score: float = -2.0):
+    def __init__(self, min_score=-2.0):
         self.min_score = min_score
 
-    def is_relevant(self, documents: List[Dict]) -> bool:
+    def filter_relevant(self, documents):
+        relevant_documents = []
 
-        if not documents:
-            return False
+        for document in documents:
+            score = document.get("rerank_score", float("-inf"))
 
-        best_score = max(
-            document["rerank_score"]
-            for document in documents
-        )
+            if score >= self.min_score:
+                relevant_documents.append(document)
 
-        return best_score >= self.min_score
+        return relevant_documents

@@ -13,7 +13,8 @@ from backend.app.services.prompt_builder import PromptBuilder
 from backend.app.services.llm_service import LLMService
 from backend.app.services.relevance_checker import RelevanceChecker
 from backend.app.services.citation_validator import CitationValidator
-
+import logging
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Multimodal RAG Platform",
@@ -379,6 +380,7 @@ def ask_question(request: RerankSearchRequest):
         return {
             "query": request.query,
             "answer": answer,
+            "llm_provider": llm_service.last_provider,
             "total_sources": len(sources),
             "sources": sources,
             "citation_validation": citation_result
@@ -390,11 +392,9 @@ def ask_question(request: RerankSearchRequest):
             detail=str(error)
         )
 
-    except Exception:
+    except Exception as e:
+        logger.exception("RAG answer generation failed")
         raise HTTPException(
             status_code=502,
-            detail=(
-                "RAG answer generation failed. "
-                "Check the backend logs and API configuration."
-            )
+            detail="RAG answer generation failed. Check the backend logs."
         )

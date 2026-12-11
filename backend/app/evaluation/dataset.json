@@ -5,28 +5,32 @@
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_7_chunk_0",
             "DSCA-PartA.pdf_page_9_chunk_0"
-        ]
+        ],
+        "reference_answer": "The Arithmetic Logic Unit (ALU) performs arithmetic and logical operations."
     },
     {
         "query_id": "Q2",
         "query": "What are the main components of a computer system?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_3_chunk_0"
-        ]
+        ],
+        "reference_answer": "The main components of a computer system are the CPU, memory, input/output (I/O) units, and buses."
     },
     {
         "query_id": "Q3",
         "query": "What is the difference between computer architecture and organization?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_6_chunk_0"
-        ]
+        ],
+        "reference_answer": "Computer architecture refers to the logical design and programmer's view of a computer, such as its instruction set. Computer organization refers to its physical design and hardware implementation, such as control signals and the memory system."
     },
     {
         "query_id": "Q4",
         "query": "What is an Instruction Set Architecture (ISA)?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_4_chunk_0"
-        ]
+        ],
+        "reference_answer": "Instruction Set Architecture (ISA) is the interface between software and hardware. It defines instructions, addressing modes, and data formats."
     },
     {
         "query_id": "Q5",
@@ -34,41 +38,47 @@
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_8_chunk_0",
             "DSCA-PartA.pdf_page_9_chunk_0"
-        ]
+        ],
+        "reference_answer": "The CPU performs arithmetic and logical operations, decodes and executes instructions, and coordinates operations through control signals. Its main components include the ALU, Control Unit, and registers."
     },
     {
         "query_id": "Q6",
         "query": "What are the different types of memory in a computer?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_10_chunk_0"
-        ]
+        ],
+        "reference_answer": "Computer memory includes primary memory (RAM and ROM), secondary memory (hard disks and SSDs), and cache memory. The memory hierarchy is Register, Cache, Main Memory, and Secondary Storage."
     },
     {
         "query_id": "Q7",
         "query": "What are the functional units of a computer?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_7_chunk_0"
-        ]
+        ],
+        "reference_answer": "The functional units of a computer are the Input Unit, Output Unit, Storage Unit, Arithmetic Logic Unit (ALU), Control Unit (CU), and Registers."
     },
     {
         "query_id": "Q8",
         "query": "What are the different types of buses in a computer system?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_11_chunk_0"
-        ]
+        ],
+        "reference_answer": "The three types of buses are the Data Bus, which transfers data; the Address Bus, which carries memory addresses; and the Control Bus, which sends control signals between components."
     },
     {
         "query_id": "Q9",
         "query": "What are the steps involved in an instruction cycle?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_12_chunk_0"
-        ]
+        ],
+        "reference_answer": "The instruction cycle consists of four steps: Fetch, Decode, Execute, and Store."
     },
     {
         "query_id": "Q10",
         "query": "What factors influence computer performance?",
         "relevant_chunk_ids": [
             "DSCA-PartA.pdf_page_13_chunk_0"
-        ]
+        ],
+        "reference_answer": "Computer performance is influenced by clock speed, number of processor cores, memory speed and size, and I/O efficiency."
     }
 ]
