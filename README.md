@@ -24,7 +24,6 @@ It combines document ingestion, semantic retrieval, large language models, and s
 
 ### Frontend
 - React
-- TypeScript
 - Tailwind CSS
 
 ### Backend
