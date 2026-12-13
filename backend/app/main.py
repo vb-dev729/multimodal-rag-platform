@@ -15,6 +15,7 @@ from backend.app.services.document_store import save_document
 from backend.app.services.context_builder import ContextBuilder
 from backend.app.services.prompt_builder import PromptBuilder
 from backend.app.services.llm_service import LLMService
+from backend.app.services.rag_chain import RAGAnswerChain
 from backend.app.services.relevance_checker import RelevanceChecker
 from backend.app.services.citation_validator import CitationValidator
 
@@ -33,11 +34,10 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
-    version="0.5.0"
+    version="0.6.0"
 )
 
-
-MAX_FILE_SIZE = 20 * 1024 * 1024
+MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 
 
 # --------------------------------------------------
@@ -52,6 +52,12 @@ reranker = Reranker()
 context_builder = ContextBuilder()
 prompt_builder = PromptBuilder()
 llm_service = LLMService()
+
+# LCEL-based answer-generation chain
+rag_answer_chain = RAGAnswerChain(
+    prompt_builder=prompt_builder,
+    llm_service=llm_service
+)
 
 relevance_checker = RelevanceChecker(min_score=-2.0)
 citation_validator = CitationValidator()
@@ -90,7 +96,6 @@ class AskRequest(BaseModel):
 
 @app.get("/")
 def home():
-
     return {
         "message": "Welcome to Multimodal RAG Platform",
         "status": "Backend is running"
@@ -103,7 +108,6 @@ def home():
 
 @app.get("/health")
 def health_check():
-
     return {
         "status": "healthy"
     }
@@ -123,7 +127,6 @@ async def extract_document(file: UploadFile = File(...)):
         )
 
     try:
-
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
         if len(pdf_bytes) > MAX_FILE_SIZE:
@@ -140,7 +143,6 @@ async def extract_document(file: UploadFile = File(...)):
         return result
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -164,26 +166,34 @@ async def embed_document(file: UploadFile = File(...)):
         )
 
     try:
+        # Step 1: Read and validate the file size
+        pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
-        # Step 1: Extract, clean and chunk PDF
+        if len(pdf_bytes) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="File size exceeds the 20 MB limit."
+            )
+
+        # Step 2: Extract, clean and chunk PDF
         document = process_pdf(
-            pdf_bytes=await file.read(MAX_FILE_SIZE + 1),
+            pdf_bytes=pdf_bytes,
             filename=file.filename
         )
 
-        # Step 2: Generate embeddings
+        # Step 3: Generate embeddings
         embedded_chunks = embedding_service.embed_chunks(
             document["chunks"]
         )
 
-        # Step 3: Store document and embeddings
+        # Step 4: Store document and embeddings
         storage_result = save_document(
             filename=document["filename"],
             total_pages=document["total_pages"],
             embedded_chunks=embedded_chunks
         )
 
-        # Step 4: Return storage information
+        # Step 5: Return storage information
         return {
             "filename": document["filename"],
             "total_pages": document["total_pages"],
@@ -195,8 +205,10 @@ async def embed_document(file: UploadFile = File(...)):
             "database_storage": storage_result
         }
 
-    except ValueError as error:
+    except HTTPException:
+        raise
 
+    except ValueError as error:
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -214,7 +226,6 @@ async def embed_document(file: UploadFile = File(...)):
 def semantic_search_endpoint(request: SearchRequest):
 
     try:
-
         results = semantic_search.search(
             query=request.query,
             top_k=request.top_k
@@ -227,7 +238,6 @@ def semantic_search_endpoint(request: SearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -242,7 +252,6 @@ def semantic_search_endpoint(request: SearchRequest):
 def hybrid_search_endpoint(request: SearchRequest):
 
     try:
-
         results = hybrid_search.search(
             query=request.query,
             top_k=request.top_k
@@ -255,7 +264,6 @@ def hybrid_search_endpoint(request: SearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -276,7 +284,6 @@ def search_reranked(request: RerankSearchRequest):
         )
 
     try:
-
         # Step 1: Retrieve candidates using Hybrid Search
         candidates = hybrid_search.search(
             query=request.query,
@@ -298,7 +305,6 @@ def search_reranked(request: RerankSearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -306,7 +312,8 @@ def search_reranked(request: RerankSearchRequest):
 
 
 # --------------------------------------------------
-# RAG QUESTION ANSWERING WITH CONVERSATION MEMORY
+# RAG QUESTION ANSWERING
+# CONVERSATION MEMORY + QUERY REWRITING + LCEL
 # --------------------------------------------------
 
 @app.post("/ask")
@@ -478,22 +485,19 @@ def ask_question(request: AskRequest):
         )
 
         # --------------------------------------------------
-        # STEP 10: BUILD GROUNDED PROMPT
+        # STEP 10: GENERATE ANSWER USING LCEL
         # --------------------------------------------------
 
-        prompt = prompt_builder.build_prompt(
+        conversation_history = memory_service.format_history(history)
+
+        answer = rag_answer_chain.invoke(
             query=rewritten_query,
-            context=context
+            context=context,
+            history=conversation_history
         )
 
         # --------------------------------------------------
-        # STEP 11: GENERATE ANSWER
-        # --------------------------------------------------
-
-        answer = llm_service.generate_answer(prompt)
-
-        # --------------------------------------------------
-        # STEP 12: PREPARE SOURCE METADATA
+        # STEP 11: PREPARE SOURCE METADATA
         # --------------------------------------------------
 
         sources = []
@@ -508,7 +512,7 @@ def ask_question(request: AskRequest):
             })
 
         # --------------------------------------------------
-        # STEP 13: VALIDATE CITATIONS
+        # STEP 12: VALIDATE CITATIONS
         # --------------------------------------------------
 
         citation_result = citation_validator.validate(
@@ -517,7 +521,7 @@ def ask_question(request: AskRequest):
         )
 
         # --------------------------------------------------
-        # STEP 14: SAVE ASSISTANT RESPONSE
+        # STEP 13: SAVE ASSISTANT RESPONSE
         # --------------------------------------------------
 
         conversation_service.save_message(
@@ -528,7 +532,7 @@ def ask_question(request: AskRequest):
         )
 
         # --------------------------------------------------
-        # STEP 15: RETURN FINAL RESPONSE
+        # STEP 14: RETURN FINAL RESPONSE
         # --------------------------------------------------
 
         return {
@@ -546,7 +550,6 @@ def ask_question(request: AskRequest):
         raise
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
