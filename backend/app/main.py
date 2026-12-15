@@ -1,3 +1,4 @@
+
 import logging
 from uuid import UUID
 
@@ -10,6 +11,7 @@ from backend.app.embeddings.embedding_service import EmbeddingService
 from backend.app.embeddings.semantic_search import SemanticSearch
 from backend.app.embeddings.hybrid_search import HybridSearch
 from backend.app.embeddings.reranker import Reranker
+from backend.app.embeddings.image_search import ImageSearch
 
 from backend.app.services.document_store import save_document
 from backend.app.services.context_builder import ContextBuilder
@@ -34,7 +36,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
-    version="0.6.0"
+    version="0.7.0"
 )
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
@@ -45,15 +47,20 @@ MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 # --------------------------------------------------
 
 embedding_service = EmbeddingService()
+
 semantic_search = SemanticSearch()
 hybrid_search = HybridSearch()
 reranker = Reranker()
 
+# Image semantic search
+image_search = ImageSearch()
+
+# Context and LLM services
 context_builder = ContextBuilder()
 prompt_builder = PromptBuilder()
 llm_service = LLMService()
 
-# LCEL-based answer-generation chain
+# LCEL answer-generation chain
 rag_answer_chain = RAGAnswerChain(
     prompt_builder=prompt_builder,
     llm_service=llm_service
@@ -62,7 +69,7 @@ rag_answer_chain = RAGAnswerChain(
 relevance_checker = RelevanceChecker(min_score=-2.0)
 citation_validator = CitationValidator()
 
-# Conversation Memory Services
+# Conversation memory services
 conversation_service = ConversationService()
 memory_service = MemoryService()
 query_rewriter = QueryRewriter()
@@ -83,10 +90,23 @@ class RerankSearchRequest(BaseModel):
     candidate_k: int = Field(default=20, gt=0)
 
 
+class ImageSearchRequest(BaseModel):
+    query: str = Field(min_length=1)
+    top_k: int = Field(default=5, gt=0)
+    document_id: UUID | None = None
+
+
 class AskRequest(BaseModel):
     query: str = Field(min_length=1)
+
+    # Text retrieval
     top_k: int = Field(default=3, gt=0)
     candidate_k: int = Field(default=20, gt=0)
+
+    # Image retrieval
+    image_top_k: int = Field(default=3, gt=0)
+
+    # Conversation memory
     conversation_id: UUID | None = None
 
 
@@ -96,6 +116,7 @@ class AskRequest(BaseModel):
 
 @app.get("/")
 def home():
+
     return {
         "message": "Welcome to Multimodal RAG Platform",
         "status": "Backend is running"
@@ -108,6 +129,7 @@ def home():
 
 @app.get("/health")
 def health_check():
+
     return {
         "status": "healthy"
     }
@@ -127,6 +149,7 @@ async def extract_document(file: UploadFile = File(...)):
         )
 
     try:
+
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
         if len(pdf_bytes) > MAX_FILE_SIZE:
@@ -142,7 +165,11 @@ async def extract_document(file: UploadFile = File(...)):
 
         return result
 
+    except HTTPException:
+        raise
+
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -166,7 +193,8 @@ async def embed_document(file: UploadFile = File(...)):
         )
 
     try:
-        # Step 1: Read and validate the file size
+
+        # Step 1: Read and validate file size
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
         if len(pdf_bytes) > MAX_FILE_SIZE:
@@ -209,6 +237,7 @@ async def embed_document(file: UploadFile = File(...)):
         raise
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -219,13 +248,14 @@ async def embed_document(file: UploadFile = File(...)):
 
 
 # --------------------------------------------------
-# DENSE / SEMANTIC SEARCH
+# DENSE / SEMANTIC TEXT SEARCH
 # --------------------------------------------------
 
 @app.post("/search/semantic")
 def semantic_search_endpoint(request: SearchRequest):
 
     try:
+
         results = semantic_search.search(
             query=request.query,
             top_k=request.top_k
@@ -238,6 +268,7 @@ def semantic_search_endpoint(request: SearchRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -245,13 +276,14 @@ def semantic_search_endpoint(request: SearchRequest):
 
 
 # --------------------------------------------------
-# HYBRID SEARCH
+# HYBRID TEXT SEARCH
 # --------------------------------------------------
 
 @app.post("/search/hybrid")
 def hybrid_search_endpoint(request: SearchRequest):
 
     try:
+
         results = hybrid_search.search(
             query=request.query,
             top_k=request.top_k
@@ -264,6 +296,7 @@ def hybrid_search_endpoint(request: SearchRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -284,13 +317,14 @@ def search_reranked(request: RerankSearchRequest):
         )
 
     try:
-        # Step 1: Retrieve candidates using Hybrid Search
+
+        # Step 1: Retrieve candidates using hybrid search
         candidates = hybrid_search.search(
             query=request.query,
             top_k=request.candidate_k
         )
 
-        # Step 2: Rerank candidates using Cross-Encoder
+        # Step 2: Rerank using Cross-Encoder
         results = reranker.rerank(
             query=request.query,
             documents=candidates,
@@ -305,6 +339,7 @@ def search_reranked(request: RerankSearchRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -312,8 +347,50 @@ def search_reranked(request: RerankSearchRequest):
 
 
 # --------------------------------------------------
-# RAG QUESTION ANSWERING
-# CONVERSATION MEMORY + QUERY REWRITING + LCEL
+# IMAGE SEMANTIC SEARCH
+# --------------------------------------------------
+
+@app.post("/search/images")
+def image_search_endpoint(request: ImageSearchRequest):
+
+    try:
+
+        results = image_search.search_images(
+            query=request.query,
+            top_k=request.top_k,
+            document_id=(
+                str(request.document_id)
+                if request.document_id
+                else None
+            )
+        )
+
+        return {
+            "query": request.query,
+            "total_results": len(results),
+            "results": results
+        }
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+
+# --------------------------------------------------
+# MULTIMODAL RAG QUESTION ANSWERING
+#
+# Conversation Memory
+# Query Rewriting
+# Hybrid Text Retrieval
+# Cross-Encoder Reranking
+# Image Semantic Search
+# Multimodal Context Building
+# LangChain LCEL
+# Gemini / Groq
+# Citation Validation
 # --------------------------------------------------
 
 @app.post("/ask")
@@ -333,9 +410,9 @@ def ask_question(request: AskRequest):
 
     try:
 
-        # --------------------------------------------------
+        # ------------------------------------------
         # STEP 1: CREATE OR RETRIEVE CONVERSATION
-        # --------------------------------------------------
+        # ------------------------------------------
 
         if request.conversation_id is None:
 
@@ -352,22 +429,23 @@ def ask_question(request: AskRequest):
             )
 
             if not conversation:
+
                 raise HTTPException(
                     status_code=404,
                     detail="Conversation not found."
                 )
 
-        # --------------------------------------------------
-        # STEP 2: RETRIEVE PREVIOUS CONVERSATION HISTORY
-        # --------------------------------------------------
+        # ------------------------------------------
+        # STEP 2: RETRIEVE CONVERSATION HISTORY
+        # ------------------------------------------
 
         history = memory_service.get_conversation_history(
             conversation_id
         )
 
-        # --------------------------------------------------
-        # STEP 3: SAVE CURRENT USER MESSAGE
-        # --------------------------------------------------
+        # ------------------------------------------
+        # STEP 3: SAVE USER MESSAGE
+        # ------------------------------------------
 
         conversation_service.save_message(
             conversation_id=conversation_id,
@@ -375,32 +453,85 @@ def ask_question(request: AskRequest):
             content=request.query
         )
 
-        # --------------------------------------------------
-        # STEP 4: REWRITE QUERY USING CONVERSATION HISTORY
-        # --------------------------------------------------
+        # ------------------------------------------
+        # STEP 4: QUERY REWRITING
+        # ------------------------------------------
 
         rewritten_query = query_rewriter.rewrite_query(
             current_query=request.query,
             conversation_history=history
         )
 
-        logger.info("Original query: %s", request.query)
-        logger.info("Rewritten query: %s", rewritten_query)
+        logger.info(
+            "Original query: %s",
+            request.query
+        )
 
-        # --------------------------------------------------
-        # STEP 5: HYBRID RETRIEVAL
-        # --------------------------------------------------
+        logger.info(
+            "Rewritten query: %s",
+            rewritten_query
+        )
 
-        candidates = hybrid_search.search(
+        # ------------------------------------------
+        # STEP 5: HYBRID TEXT RETRIEVAL
+        # ------------------------------------------
+
+        text_candidates = hybrid_search.search(
             query=rewritten_query,
             top_k=request.candidate_k
         )
 
-        # --------------------------------------------------
-        # STEP 6: HANDLE NO RETRIEVED DOCUMENTS
-        # --------------------------------------------------
+        logger.info(
+            "Text candidates retrieved: %s",
+            len(text_candidates)
+        )
 
-        if not candidates:
+        # ------------------------------------------
+        # STEP 6: CROSS-ENCODER RERANKING
+        # ------------------------------------------
+
+        if text_candidates:
+
+            reranked_results = reranker.rerank(
+                query=rewritten_query,
+                documents=text_candidates,
+                top_k=request.top_k
+            )
+
+            relevant_text_results = (
+                relevance_checker.filter_relevant(
+                    reranked_results
+                )
+            )
+
+        else:
+
+            relevant_text_results = []
+
+        logger.info(
+            "Relevant text documents: %s",
+            len(relevant_text_results)
+        )
+
+        # ------------------------------------------
+        # STEP 7: IMAGE SEMANTIC SEARCH
+        # ------------------------------------------
+
+        image_results = image_search.search_images(
+            query=rewritten_query,
+            top_k=request.image_top_k
+        )
+
+        logger.info(
+            "Relevant images retrieved: %s",
+            len(image_results)
+        )
+
+        # ------------------------------------------
+        # STEP 8: CHECK RETRIEVAL RESULTS
+        # ------------------------------------------
+
+        if not relevant_text_results and not image_results:
 
             answer = (
                 "The provided documents do not contain "
@@ -421,6 +552,10 @@ def ask_question(request: AskRequest):
                 "answer": answer,
                 "llm_provider": None,
                 "total_sources": 0,
+                "text_source_count": 0,
+                "image_source_count": 0,
+                "text_sources": [],
+                "image_sources": [],
                 "sources": [],
                 "citation_validation": {
                     "valid": True,
@@ -429,66 +564,29 @@ def ask_question(request: AskRequest):
                 }
             }
 
-        # --------------------------------------------------
-        # STEP 7: CROSS-ENCODER RERANKING
-        # --------------------------------------------------
+        # ------------------------------------------
+        # STEP 9: BUILD MULTIMODAL CONTEXT
+        # ------------------------------------------
 
-        reranked_results = reranker.rerank(
-            query=rewritten_query,
-            documents=candidates,
-            top_k=request.top_k
-        )
-
-        # --------------------------------------------------
-        # STEP 8: FILTER IRRELEVANT RESULTS
-        # --------------------------------------------------
-
-        relevant_results = relevance_checker.filter_relevant(
-            reranked_results
-        )
-
-        if not relevant_results:
-
-            answer = (
-                "The provided documents do not contain "
-                "sufficient relevant information to answer this question."
+        context, sources = (
+            context_builder.build_multimodal_context(
+                text_documents=relevant_text_results,
+                image_documents=image_results
             )
-
-            conversation_service.save_message(
-                conversation_id=conversation_id,
-                role="assistant",
-                content=answer,
-                sources=[]
-            )
-
-            return {
-                "query": request.query,
-                "rewritten_query": rewritten_query,
-                "conversation_id": str(conversation_id),
-                "answer": answer,
-                "llm_provider": None,
-                "total_sources": 0,
-                "sources": [],
-                "citation_validation": {
-                    "valid": True,
-                    "valid_citations": [],
-                    "invalid_citations": []
-                }
-            }
-
-        # --------------------------------------------------
-        # STEP 9: BUILD CONTEXT
-        # --------------------------------------------------
-
-        context = context_builder.build_context(
-            relevant_results
         )
 
-        # --------------------------------------------------
+        logger.info(
+            "Total multimodal sources: %s",
+            len(sources)
+        )
+
+        # ------------------------------------------
         # STEP 10: GENERATE ANSWER USING LCEL
-        # --------------------------------------------------
+        # ------------------------------------------
 
-        conversation_history = memory_service.format_history(history)
+        conversation_history = memory_service.format_history(
+            history
+        )
 
         answer = rag_answer_chain.invoke(
             query=rewritten_query,
@@ -496,33 +594,34 @@ def ask_question(request: AskRequest):
             history=conversation_history
         )
 
-        # --------------------------------------------------
-        # STEP 11: PREPARE SOURCE METADATA
-        # --------------------------------------------------
+        # ------------------------------------------
+        # STEP 11: SEPARATE TEXT AND IMAGE SOURCES
+        # ------------------------------------------
 
-        sources = []
+        text_sources = [
+            source
+            for source in sources
+            if source["source_type"] == "text"
+        ]
 
-        for index, result in enumerate(relevant_results, start=1):
+        image_sources = [
+            source
+            for source in sources
+            if source["source_type"] == "image"
+        ]
 
-            sources.append({
-                "source": f"Source {index}",
-                "document_name": result["document_name"],
-                "page_number": result["page_number"],
-                "chunk_id": result["chunk_id"]
-            })
-
-        # --------------------------------------------------
+        # ------------------------------------------
         # STEP 12: VALIDATE CITATIONS
-        # --------------------------------------------------
+        # ------------------------------------------
 
         citation_result = citation_validator.validate(
             answer=answer,
             sources=sources
         )
 
-        # --------------------------------------------------
+        # ------------------------------------------
         # STEP 13: SAVE ASSISTANT RESPONSE
-        # --------------------------------------------------
+        # ------------------------------------------
 
         conversation_service.save_message(
             conversation_id=conversation_id,
@@ -531,18 +630,29 @@ def ask_question(request: AskRequest):
             sources=sources
         )
 
-        # --------------------------------------------------
+        # ------------------------------------------
         # STEP 14: RETURN FINAL RESPONSE
-        # --------------------------------------------------
+        # ------------------------------------------
 
         return {
             "query": request.query,
             "rewritten_query": rewritten_query,
             "conversation_id": str(conversation_id),
+
             "answer": answer,
+
             "llm_provider": llm_service.last_provider,
+
             "total_sources": len(sources),
+
+            "text_source_count": len(text_sources),
+            "image_source_count": len(image_sources),
+
+            "text_sources": text_sources,
+            "image_sources": image_sources,
+
             "sources": sources,
+
             "citation_validation": citation_result
         }
 
@@ -550,6 +660,7 @@ def ask_question(request: AskRequest):
         raise
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -557,9 +668,14 @@ def ask_question(request: AskRequest):
 
     except Exception:
 
-        logger.exception("RAG answer generation failed")
+        logger.exception(
+            "Multimodal RAG answer generation failed"
+        )
 
         raise HTTPException(
             status_code=502,
-            detail="RAG answer generation failed. Check the backend logs."
+            detail=(
+                "Multimodal RAG answer generation failed. "
+                "Check the backend logs."
+            )
         )
