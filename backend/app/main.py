@@ -5,6 +5,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.app.ingestion.document_processor import process_pdf
+from backend.app.ingestion.image_extractor import extract_images_from_pdf
 
 from backend.app.embeddings.embedding_service import EmbeddingService
 from backend.app.embeddings.semantic_search import SemanticSearch
@@ -14,6 +15,7 @@ from backend.app.embeddings.image_search import ImageSearch
 
 from backend.app.services.document_store import save_document
 from backend.app.services.document_service import DocumentService
+from backend.app.services.image_ingestion_service import ImageIngestionService
 
 from backend.app.services.context_builder import ContextBuilder
 from backend.app.services.prompt_builder import PromptBuilder
@@ -25,6 +27,8 @@ from backend.app.services.citation_validator import CitationValidator
 from backend.app.services.conversation_service import ConversationService
 from backend.app.services.memory_service import MemoryService
 from backend.app.services.query_rewriter import QueryRewriter
+from backend.app.services.query_decomposer import QueryDecomposer
+from backend.app.services.multi_query_retrieval import MultiQueryRetrieval
 from backend.app.services.vision_service import VisionService
 
 
@@ -38,7 +42,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
-    version="0.9.0"
+    version="1.0.0"
 )
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
@@ -57,6 +61,9 @@ reranker = Reranker()
 
 # Image retrieval
 image_search = ImageSearch()
+
+# Image ingestion
+image_ingestion_service = ImageIngestionService()
 
 # Direct image understanding
 vision_service = VisionService()
@@ -88,6 +95,16 @@ conversation_service = ConversationService()
 memory_service = MemoryService()
 query_rewriter = QueryRewriter()
 
+# Query decomposition
+query_decomposer = QueryDecomposer(
+    max_subqueries=3
+)
+
+# Multi-query retrieval and RRF
+multi_query_retrieval = MultiQueryRetrieval(
+    rrf_k=60
+)
+
 
 # ==================================================
 # REQUEST MODELS
@@ -98,12 +115,18 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1)
     top_k: int = Field(default=3, gt=0)
 
+    # Optional document-specific filtering
+    document_id: UUID | None = None
+
 
 class RerankSearchRequest(BaseModel):
 
     query: str = Field(min_length=1)
     top_k: int = Field(default=3, gt=0)
     candidate_k: int = Field(default=20, gt=0)
+
+    # Optional document-specific filtering
+    document_id: UUID | None = None
 
 
 class ImageSearchRequest(BaseModel):
@@ -201,7 +224,7 @@ async def extract_document(file: UploadFile = File(...)):
 
 
 # ==================================================
-# PDF EMBEDDING GENERATION AND STORAGE
+# MULTIMODAL DOCUMENT INGESTION
 # ==================================================
 
 @app.post("/documents/embed")
@@ -215,7 +238,8 @@ async def embed_document(file: UploadFile = File(...)):
 
     try:
 
-        # Step 1: Read PDF
+        # STEP 1: Read PDF
+
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
         if len(pdf_bytes) > MAX_FILE_SIZE:
@@ -224,33 +248,115 @@ async def embed_document(file: UploadFile = File(...)):
                 detail="File size exceeds the 20 MB limit."
             )
 
-        # Step 2: Extract and chunk PDF
+        # STEP 2: Extract and chunk PDF text
+
         document = process_pdf(
             pdf_bytes=pdf_bytes,
             filename=file.filename
         )
 
-        # Step 3: Generate embeddings
+        # STEP 3: Generate text embeddings
+
         embedded_chunks = embedding_service.embed_chunks(
             document["chunks"]
         )
 
-        # Step 4: Store document and chunks
+        # STEP 4: Store document and text chunks
+
         storage_result = save_document(
             filename=document["filename"],
             total_pages=document["total_pages"],
             embedded_chunks=embedded_chunks
         )
 
+        document_id = storage_result["document_id"]
+
+        # STEP 5: Extract images from PDF
+
+        extracted_images = []
+
+        image_ingestion_result = None
+        image_ingestion_error = None
+
+        try:
+
+            extracted_images = extract_images_from_pdf(
+                pdf_bytes=pdf_bytes,
+                filename=file.filename
+            )
+
+            logger.info(
+                "Images extracted from PDF: %s",
+                len(extracted_images)
+            )
+
+            # STEP 6: Generate captions, embeddings
+            # and store images.
+
+            if extracted_images:
+
+                image_ingestion_result = (
+                    image_ingestion_service.process_images(
+                        document_id=document_id,
+                        images=extracted_images
+                    )
+                )
+
+            else:
+
+                image_ingestion_result = {
+                    "document_id": document_id,
+                    "total_images": 0,
+                    "status": "no_images_to_process"
+                }
+
+        except Exception as error:
+
+            logger.exception(
+                "Image ingestion failed for document %s",
+                document_id
+            )
+
+            image_ingestion_error = str(error)
+
+        images_stored = (
+            image_ingestion_result.get("total_images", 0)
+            if image_ingestion_result
+            else 0
+        )
+
+        # STEP 7: Return combined ingestion result
+
         return {
+
             "filename": document["filename"],
+
+            "document_id": document_id,
+
             "total_pages": document["total_pages"],
+
             "total_chunks": len(embedded_chunks),
+
             "embedding_dimension": (
                 embedding_service.embedding_model
                 .get_embedding_dimension()
             ),
-            "database_storage": storage_result
+
+            "total_images_extracted": len(extracted_images),
+
+            "total_images_stored": images_stored,
+
+            "database_storage": storage_result,
+
+            "image_ingestion": image_ingestion_result,
+
+            "image_ingestion_error": image_ingestion_error,
+
+            "status": (
+                "multimodal_ingestion_completed"
+                if image_ingestion_error is None
+                else "text_ingestion_completed_image_ingestion_failed"
+            )
         }
 
     except HTTPException:
@@ -278,11 +384,23 @@ def semantic_search_endpoint(request: SearchRequest):
 
         results = semantic_search.search(
             query=request.query,
-            top_k=request.top_k
+            top_k=request.top_k,
+            document_id=(
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            )
         )
 
         return {
             "query": request.query,
+
+            "document_id": (
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            ),
+
             "total_results": len(results),
             "results": results
         }
@@ -306,11 +424,23 @@ def hybrid_search_endpoint(request: SearchRequest):
 
         results = hybrid_search.search(
             query=request.query,
-            top_k=request.top_k
+            top_k=request.top_k,
+            document_id=(
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            )
         )
 
         return {
             "query": request.query,
+
+            "document_id": (
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            ),
+
             "total_results": len(results),
             "results": results
         }
@@ -331,6 +461,7 @@ def hybrid_search_endpoint(request: SearchRequest):
 def search_reranked(request: RerankSearchRequest):
 
     if request.top_k > request.candidate_k:
+
         raise HTTPException(
             status_code=400,
             detail="top_k cannot exceed candidate_k."
@@ -338,13 +469,20 @@ def search_reranked(request: RerankSearchRequest):
 
     try:
 
-        # Step 1: Retrieve candidates
+        # STEP 1: Retrieve candidates
+
         candidates = hybrid_search.search(
             query=request.query,
-            top_k=request.candidate_k
+            top_k=request.candidate_k,
+            document_id=(
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            )
         )
 
-        # Step 2: Rerank candidates
+        # STEP 2: Rerank candidates
+
         results = reranker.rerank(
             query=request.query,
             documents=candidates,
@@ -353,6 +491,13 @@ def search_reranked(request: RerankSearchRequest):
 
         return {
             "query": request.query,
+
+            "document_id": (
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            ),
+
             "total_candidates": len(candidates),
             "total_results": len(results),
             "results": results
@@ -404,23 +549,25 @@ def image_search_endpoint(request: ImageSearchRequest):
 #
 # 1. Conversation Memory
 # 2. Query Rewriting
-# 3. Hybrid Text Retrieval
-# 4. Cross-Encoder Reranking
-# 5. Image Semantic Retrieval
-# 6. Gemini Vision Analysis
-# 7. Multimodal Context Building
-# 8. LangChain LCEL
-# 9. Gemini / Groq Answer Generation
-# 10. Citation Validation
-# 11. Document-Specific Retrieval
+# 3. Query Decomposition
+# 4. Multi-Query Hybrid Retrieval
+# 5. Cross-Encoder Reranking
+# 6. Reciprocal Rank Fusion
+# 7. Image Semantic Retrieval
+# 8. Gemini Vision Analysis
+# 9. Multimodal Context Building
+# 10. LangChain LCEL
+# 11. Gemini / Groq Answer Generation
+# 12. Citation Validation
+# 13. Document-Specific Retrieval
 # ==================================================
 
 @app.post("/ask")
 def ask_question(request: AskRequest):
 
-    # ------------------------------------------
+    # ==========================================
     # REQUEST VALIDATION
-    # ------------------------------------------
+    # ==========================================
 
     if not request.query.strip():
 
@@ -490,8 +637,15 @@ def ask_question(request: AskRequest):
             conversation_history=history
         )
 
-        logger.info("Original query: %s", request.query)
-        logger.info("Rewritten query: %s", rewritten_query)
+        logger.info(
+            "Original query: %s",
+            request.query
+        )
+
+        logger.info(
+            "Rewritten query: %s",
+            rewritten_query
+        )
 
         logger.info(
             "Document filter: %s",
@@ -499,53 +653,104 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 5: HYBRID TEXT RETRIEVAL
+        # STEP 5: QUERY DECOMPOSITION
         # ==========================================
 
-        text_candidates = hybrid_search.search(
-            query=rewritten_query,
-            top_k=request.candidate_k,
-            document_id=(
-                str(request.document_id)
-                if request.document_id is not None
-                else None
-            )
+        subqueries = query_decomposer.decompose_query(
+            rewritten_query
         )
 
         logger.info(
-            "Text candidates retrieved: %s",
-            len(text_candidates)
+            "Generated subqueries: %s",
+            subqueries
         )
 
         # ==========================================
-        # STEP 6: CROSS-ENCODER RERANKING
+        # STEP 6: MULTI-QUERY HYBRID RETRIEVAL
         # ==========================================
 
-        if text_candidates:
+        ranked_results = []
+
+        for index, subquery in enumerate(subqueries, start=1):
+
+            logger.info(
+                "Processing subquery %s: %s",
+                index,
+                subquery
+            )
+
+            # Retrieve candidates for this subquery.
+
+            candidates = hybrid_search.search(
+                query=subquery,
+                top_k=request.candidate_k,
+                document_id=(
+                    str(request.document_id)
+                    if request.document_id is not None
+                    else None
+                )
+            )
+
+            logger.info(
+                "Candidates retrieved for subquery %s: %s",
+                index,
+                len(candidates)
+            )
+
+            if not candidates:
+                continue
+
+            # ======================================
+            # STEP 7: CROSS-ENCODER RERANKING
+            # ======================================
 
             reranked_results = reranker.rerank(
-                query=rewritten_query,
-                documents=text_candidates,
+                query=subquery,
+                documents=candidates,
                 top_k=request.top_k
             )
 
-            relevant_text_results = (
+            # ======================================
+            # STEP 8: RELEVANCE FILTERING
+            # ======================================
+
+            relevant_results = (
                 relevance_checker.filter_relevant(
                     reranked_results
                 )
             )
 
-        else:
+            logger.info(
+                "Relevant results for subquery %s: %s",
+                index,
+                len(relevant_results)
+            )
 
-            relevant_text_results = []
+            if relevant_results:
+
+                ranked_results.append(
+                    relevant_results
+                )
+
+        # ==========================================
+        # STEP 9: MERGE RESULTS USING RRF
+        # ==========================================
+
+        merged_results = (
+            multi_query_retrieval.merge_ranked_results(
+                ranked_results
+            )
+        )
+
+        relevant_text_results = merged_results
 
         logger.info(
-            "Relevant text documents: %s",
+            "Total unique text chunks after RRF: %s",
             len(relevant_text_results)
         )
 
         # ==========================================
-        # STEP 7: IMAGE SEMANTIC RETRIEVAL
+        # STEP 10: IMAGE SEMANTIC RETRIEVAL
         # ==========================================
 
         image_results = image_search.search_images(
@@ -564,7 +769,7 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 8: DIRECT IMAGE UNDERSTANDING
+        # STEP 11: DIRECT IMAGE UNDERSTANDING
         # ==========================================
 
         image_results = vision_service.analyze_images(
@@ -596,7 +801,7 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 9: CHECK RETRIEVAL RESULTS
+        # STEP 12: CHECK RETRIEVAL RESULTS
         # ==========================================
 
         if not relevant_text_results and not image_results:
@@ -614,8 +819,13 @@ def ask_question(request: AskRequest):
             )
 
             return {
+
                 "query": request.query,
+
                 "rewritten_query": rewritten_query,
+
+                "subqueries": subqueries,
+
                 "conversation_id": str(conversation_id),
 
                 "document_id": (
@@ -625,9 +835,11 @@ def ask_question(request: AskRequest):
                 ),
 
                 "answer": answer,
+
                 "llm_provider": None,
 
                 "total_sources": 0,
+
                 "text_source_count": 0,
                 "image_source_count": 0,
 
@@ -646,7 +858,7 @@ def ask_question(request: AskRequest):
             }
 
         # ==========================================
-        # STEP 10: BUILD MULTIMODAL CONTEXT
+        # STEP 13: BUILD MULTIMODAL CONTEXT
         # ==========================================
 
         context, sources = (
@@ -662,7 +874,7 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 11: FORMAT CONVERSATION HISTORY
+        # STEP 14: FORMAT CONVERSATION HISTORY
         # ==========================================
 
         conversation_history = memory_service.format_history(
@@ -670,7 +882,7 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 12: GENERATE ANSWER USING LCEL
+        # STEP 15: GENERATE ANSWER USING LCEL
         # ==========================================
 
         answer = rag_answer_chain.invoke(
@@ -680,7 +892,7 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 13: SEPARATE TEXT AND IMAGE SOURCES
+        # STEP 16: SEPARATE TEXT AND IMAGE SOURCES
         # ==========================================
 
         text_sources = [
@@ -696,7 +908,7 @@ def ask_question(request: AskRequest):
         ]
 
         # ==========================================
-        # STEP 14: CITATION VALIDATION
+        # STEP 17: CITATION VALIDATION
         # ==========================================
 
         citation_result = citation_validator.validate(
@@ -705,7 +917,7 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 15: SAVE ASSISTANT RESPONSE
+        # STEP 18: SAVE ASSISTANT RESPONSE
         # ==========================================
 
         conversation_service.save_message(
@@ -716,12 +928,17 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 16: RETURN FINAL RESPONSE
+        # STEP 19: RETURN FINAL RESPONSE
         # ==========================================
 
         return {
+
             "query": request.query,
+
             "rewritten_query": rewritten_query,
+
+            "subqueries": subqueries,
+
             "conversation_id": str(conversation_id),
 
             "document_id": (

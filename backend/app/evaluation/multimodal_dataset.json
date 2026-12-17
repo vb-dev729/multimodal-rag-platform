@@ -1,0 +1,123 @@
+[
+    {
+        "query_id": "MMQ1",
+        "query": "What is environmental justice and what are its fundamental principles?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "text",
+        "relevant_chunk_ids": [
+            "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+            "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+        ],
+        "relevant_image_ids": [],
+        "description": "Definition and fundamental principles of environmental justice."
+    },
+    {
+        "query_id": "MMQ2",
+        "query": "What are the three fundamental principles of environmental justice?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "text",
+        "relevant_chunk_ids": [
+            "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+        ],
+        "relevant_image_ids": [],
+        "description": "The three principles of environmental justice."
+    },
+    {
+        "query_id": "MMQ3",
+        "query": "Define environmental justice.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "text",
+        "relevant_chunk_ids": [
+            "Environmentalism and environmental Justice.pdf_page_22_chunk_0"
+        ],
+        "relevant_image_ids": [],
+        "description": "Definition of environmental justice."
+    },
+    {
+        "query_id": "MMQ4",
+        "query": "What does the Arithmetic Logic Unit do?",
+        "document_id": "56d769d5-b604-4c47-807c-71c2beea698b",
+        "modality": "text",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_7_chunk_0",
+            "DSCA-PartA.pdf_page_9_chunk_0"
+        ],
+        "relevant_image_ids": [],
+        "description": "ALU functions and CPU organization."
+    },
+    {
+        "query_id": "MMQ5",
+        "query": "What are the functional units of a computer?",
+        "document_id": "56d769d5-b604-4c47-807c-71c2beea698b",
+        "modality": "text",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_7_chunk_0"
+        ],
+        "relevant_image_ids": [],
+        "description": "Functional units of a computer."
+    },
+    {
+        "query_id": "MMQ6",
+        "query": "Find the chart comparing anthropocentrism, biocentrism and ecocentrism.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "image",
+        "relevant_chunk_ids": [],
+        "relevant_image_ids": [
+            "05c4ff6c-4d50-45e3-801f-0c9d9fa57672"
+        ],
+        "description": "Comparative chart of anthropocentrism, biocentrism and ecocentrism."
+    },
+    {
+        "query_id": "MMQ7",
+        "query": "Find the photograph showing toxic foam spilling onto a public road.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "image",
+        "relevant_chunk_ids": [],
+        "relevant_image_ids": [
+            "724aaca6-8550-4bcf-a7be-14e4418f377c"
+        ],
+        "description": "Photograph of severe environmental pollution showing toxic foam spilling onto a public road."
+    },
+    {
+        "query_id": "MMQ8",
+        "query": "Find the photograph showing the electronic waste site in Ghana.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "image",
+        "relevant_chunk_ids": [],
+        "relevant_image_ids": [
+            "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13"
+        ],
+        "description": "Photograph of the Agbogbloshie electronic waste site in Ghana."
+    },
+    {
+        "query_id": "MMQ9",
+        "query": "Explain the function of the ALU and identify it in the basic computer architecture diagram.",
+        "document_id": "56d769d5-b604-4c47-807c-71c2beea698b",
+        "modality": "multimodal",
+        "relevant_chunk_ids": [
+            "DSCA-PartA.pdf_page_7_chunk_0",
+            "DSCA-PartA.pdf_page_9_chunk_0"
+        ],
+        "relevant_image_ids": [
+            "3a49b904-4736-4fe1-a6d6-b72f9bc9cf8f"
+        ],
+        "description": "ALU function in text and its relationship with the adder and logic unit in the common bus diagram."
+    },
+    {
+        "query_id": "MMQ10",
+        "query": "Explain environmental justice and compare the environmental philosophies shown in the document.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "modality": "multimodal",
+        "relevant_chunk_ids": [
+            "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+            "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+            "Environmentalism and environmental Justice.pdf_page_4_chunk_0",
+            "Environmentalism and environmental Justice.pdf_page_5_chunk_0"
+        ],
+        "relevant_image_ids": [
+            "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+            "0d51977f-ad84-4d00-be5e-f71311d5092f"
+        ],
+        "description": "Environmental justice definition and principles, together with text and visual comparisons of anthropocentrism, biocentrism and ecocentrism."
+    }
+]

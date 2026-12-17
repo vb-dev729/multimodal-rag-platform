@@ -1,0 +1,904 @@
+{
+    "evaluation_name": "Multimodal Retrieval Evaluation",
+    "evaluation_timestamp": "2026-12-17T16:57:58.529413+00:00",
+    "dataset": "backend\\app\\evaluation\\multimodal_dataset.json",
+    "total_queries": 10,
+    "k": 5,
+    "candidate_k": 20,
+    "text_retrieval": {
+        "summary": {
+            "Semantic Search": {
+                "precision@5": 0.3143,
+                "precision@5_evaluated_queries": 7,
+                "recall@5": 0.9286,
+                "recall@5_evaluated_queries": 7,
+                "mrr": 0.9286,
+                "mrr_evaluated_queries": 7,
+                "ndcg@5": 0.8973,
+                "ndcg@5_evaluated_queries": 7
+            },
+            "Hybrid Search": {
+                "precision@5": 0.3429,
+                "precision@5_evaluated_queries": 7,
+                "recall@5": 0.9643,
+                "recall@5_evaluated_queries": 7,
+                "mrr": 0.9286,
+                "mrr_evaluated_queries": 7,
+                "ndcg@5": 0.8904,
+                "ndcg@5_evaluated_queries": 7
+            },
+            "Hybrid + Cross-Encoder": {
+                "precision@5": 0.3143,
+                "precision@5_evaluated_queries": 7,
+                "recall@5": 0.9286,
+                "recall@5_evaluated_queries": 7,
+                "mrr": 0.9286,
+                "mrr_evaluated_queries": 7,
+                "ndcg@5": 0.9202,
+                "ndcg@5_evaluated_queries": 7
+            }
+        },
+        "per_query_results": {
+            "Semantic Search": [
+                {
+                    "query_id": "MMQ1",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 0.9197
+                },
+                {
+                    "query_id": "MMQ2",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ3",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ4",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 0.9197
+                },
+                {
+                    "query_id": "MMQ5",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ9",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ10",
+                    "precision@5": 0.4,
+                    "recall@5": 0.5,
+                    "mrr": 0.5,
+                    "ndcg@5": 0.4415
+                }
+            ],
+            "Hybrid Search": [
+                {
+                    "query_id": "MMQ1",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ2",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ3",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ4",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 0.9197
+                },
+                {
+                    "query_id": "MMQ5",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 0.5,
+                    "ndcg@5": 0.6309
+                },
+                {
+                    "query_id": "MMQ9",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 0.8772
+                },
+                {
+                    "query_id": "MMQ10",
+                    "precision@5": 0.6,
+                    "recall@5": 0.75,
+                    "mrr": 1.0,
+                    "ndcg@5": 0.8048
+                }
+            ],
+            "Hybrid + Cross-Encoder": [
+                {
+                    "query_id": "MMQ1",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ2",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ3",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ4",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ5",
+                    "precision@5": 0.2,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ9",
+                    "precision@5": 0.4,
+                    "recall@5": 1.0,
+                    "mrr": 1.0,
+                    "ndcg@5": 1.0
+                },
+                {
+                    "query_id": "MMQ10",
+                    "precision@5": 0.4,
+                    "recall@5": 0.5,
+                    "mrr": 0.5,
+                    "ndcg@5": 0.4415
+                }
+            ]
+        }
+    },
+    "image_retrieval": {
+        "summary": {
+            "precision@5": 0.24,
+            "precision@5_evaluated_queries": 5,
+            "recall@5": 1.0,
+            "recall@5_evaluated_queries": 5,
+            "mrr": 0.84,
+            "mrr_evaluated_queries": 5,
+            "ndcg@5": 0.8774,
+            "ndcg@5_evaluated_queries": 5
+        },
+        "per_query_results": [
+            {
+                "query_id": "MMQ6",
+                "precision@5": 0.2,
+                "recall@5": 1.0,
+                "mrr": 1.0,
+                "ndcg@5": 1.0
+            },
+            {
+                "query_id": "MMQ7",
+                "precision@5": 0.2,
+                "recall@5": 1.0,
+                "mrr": 1.0,
+                "ndcg@5": 1.0
+            },
+            {
+                "query_id": "MMQ8",
+                "precision@5": 0.2,
+                "recall@5": 1.0,
+                "mrr": 1.0,
+                "ndcg@5": 1.0
+            },
+            {
+                "query_id": "MMQ9",
+                "precision@5": 0.2,
+                "recall@5": 1.0,
+                "mrr": 0.2,
+                "ndcg@5": 0.3869
+            },
+            {
+                "query_id": "MMQ10",
+                "precision@5": 0.4,
+                "recall@5": 1.0,
+                "mrr": 1.0,
+                "ndcg@5": 1.0
+            }
+        ]
+    },
+    "combined_retrieval": {
+        "summary": {
+            "combined_precision": 0.17,
+            "combined_precision_evaluated_queries": 10,
+            "combined_recall": 0.9667,
+            "combined_recall_evaluated_queries": 10,
+            "text_recall": 0.9286,
+            "text_recall_evaluated_queries": 7,
+            "image_recall": 1.0,
+            "image_recall_evaluated_queries": 5,
+            "aggregate_counts": {
+                "retrieved_text": 50,
+                "retrieved_images": 50,
+                "relevant_text_retrieved": 11,
+                "relevant_images_retrieved": 6,
+                "total_relevant_retrieved": 17,
+                "total_relevant_items": 19
+            }
+        },
+        "per_query_results": [
+            {
+                "query_id": "MMQ1",
+                "combined_precision": 0.2,
+                "combined_recall": 1.0,
+                "text_recall": 1.0,
+                "image_recall": null,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 2,
+                    "relevant_images_retrieved": 0,
+                    "total_relevant_retrieved": 2,
+                    "total_relevant_items": 2
+                }
+            },
+            {
+                "query_id": "MMQ2",
+                "combined_precision": 0.1,
+                "combined_recall": 1.0,
+                "text_recall": 1.0,
+                "image_recall": null,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 1,
+                    "relevant_images_retrieved": 0,
+                    "total_relevant_retrieved": 1,
+                    "total_relevant_items": 1
+                }
+            },
+            {
+                "query_id": "MMQ3",
+                "combined_precision": 0.1,
+                "combined_recall": 1.0,
+                "text_recall": 1.0,
+                "image_recall": null,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 1,
+                    "relevant_images_retrieved": 0,
+                    "total_relevant_retrieved": 1,
+                    "total_relevant_items": 1
+                }
+            },
+            {
+                "query_id": "MMQ4",
+                "combined_precision": 0.2,
+                "combined_recall": 1.0,
+                "text_recall": 1.0,
+                "image_recall": null,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 2,
+                    "relevant_images_retrieved": 0,
+                    "total_relevant_retrieved": 2,
+                    "total_relevant_items": 2
+                }
+            },
+            {
+                "query_id": "MMQ5",
+                "combined_precision": 0.1,
+                "combined_recall": 1.0,
+                "text_recall": 1.0,
+                "image_recall": null,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 1,
+                    "relevant_images_retrieved": 0,
+                    "total_relevant_retrieved": 1,
+                    "total_relevant_items": 1
+                }
+            },
+            {
+                "query_id": "MMQ6",
+                "combined_precision": 0.1,
+                "combined_recall": 1.0,
+                "text_recall": null,
+                "image_recall": 1.0,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 0,
+                    "relevant_images_retrieved": 1,
+                    "total_relevant_retrieved": 1,
+                    "total_relevant_items": 1
+                }
+            },
+            {
+                "query_id": "MMQ7",
+                "combined_precision": 0.1,
+                "combined_recall": 1.0,
+                "text_recall": null,
+                "image_recall": 1.0,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 0,
+                    "relevant_images_retrieved": 1,
+                    "total_relevant_retrieved": 1,
+                    "total_relevant_items": 1
+                }
+            },
+            {
+                "query_id": "MMQ8",
+                "combined_precision": 0.1,
+                "combined_recall": 1.0,
+                "text_recall": null,
+                "image_recall": 1.0,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 0,
+                    "relevant_images_retrieved": 1,
+                    "total_relevant_retrieved": 1,
+                    "total_relevant_items": 1
+                }
+            },
+            {
+                "query_id": "MMQ9",
+                "combined_precision": 0.3,
+                "combined_recall": 1.0,
+                "text_recall": 1.0,
+                "image_recall": 1.0,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 2,
+                    "relevant_images_retrieved": 1,
+                    "total_relevant_retrieved": 3,
+                    "total_relevant_items": 3
+                }
+            },
+            {
+                "query_id": "MMQ10",
+                "combined_precision": 0.4,
+                "combined_recall": 0.6667,
+                "text_recall": 0.5,
+                "image_recall": 1.0,
+                "counts": {
+                    "retrieved_text": 5,
+                    "retrieved_images": 5,
+                    "relevant_text_retrieved": 2,
+                    "relevant_images_retrieved": 2,
+                    "total_relevant_retrieved": 4,
+                    "total_relevant_items": 6
+                }
+            }
+        ],
+        "methodology": "For every query, both text and image retrieval are executed. Combined precision and recall use the union of top-K reranked text results and top-K image results. Each modality is compared against its own ground-truth IDs. No unified MRR or nDCG is reported because the two retrieval systems do not share a common ranking."
+    },
+    "retrieval_diagnostics": [
+        {
+            "query_id": "MMQ1",
+            "query": "What is environmental justice and what are its fundamental principles?",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                ],
+                "true_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                ],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "true_positive_count": 2,
+                "false_positive_count": 3
+            },
+            "images": {
+                "retrieved_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "55efa6cc-86be-4fbf-9b8c-f7515d36a2db"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "55efa6cc-86be-4fbf-9b8c-f7515d36a2db",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            }
+        },
+        {
+            "query_id": "MMQ2",
+            "query": "What are the three fundamental principles of environmental justice?",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                ],
+                "true_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                ],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            },
+            "images": {
+                "retrieved_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "55efa6cc-86be-4fbf-9b8c-f7515d36a2db",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "55efa6cc-86be-4fbf-9b8c-f7515d36a2db",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            }
+        },
+        {
+            "query_id": "MMQ3",
+            "query": "Define environmental justice.",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0"
+                ],
+                "true_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0"
+                ],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            },
+            "images": {
+                "retrieved_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "88f1ffa5-4947-42bd-bb6a-8a5762b67b80",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "88f1ffa5-4947-42bd-bb6a-8a5762b67b80"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            }
+        },
+        {
+            "query_id": "MMQ4",
+            "query": "What does the Arithmetic Logic Unit do?",
+            "text": {
+                "retrieved_ids": [
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0",
+                    "DSCA-PartA.pdf_page_8_chunk_0",
+                    "DSCA-PartA.pdf_page_11_chunk_0",
+                    "DSCA-PartA.pdf_page_6_chunk_0"
+                ],
+                "relevant_ids": [
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0"
+                ],
+                "true_positives": [
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0"
+                ],
+                "false_positives": [
+                    "DSCA-PartA.pdf_page_11_chunk_0",
+                    "DSCA-PartA.pdf_page_6_chunk_0",
+                    "DSCA-PartA.pdf_page_8_chunk_0"
+                ],
+                "true_positive_count": 2,
+                "false_positive_count": 3
+            },
+            "images": {
+                "retrieved_ids": [
+                    "4866f853-2bed-42dc-96f7-43370fadde5e",
+                    "3a49b904-4736-4fe1-a6d6-b72f9bc9cf8f",
+                    "671fb71c-3304-4cac-b5f7-b51d3a620146",
+                    "170ae335-59be-4360-a90e-23ba194afcc0",
+                    "379f4774-0ce5-429a-a948-44e521d68754"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "170ae335-59be-4360-a90e-23ba194afcc0",
+                    "379f4774-0ce5-429a-a948-44e521d68754",
+                    "3a49b904-4736-4fe1-a6d6-b72f9bc9cf8f",
+                    "4866f853-2bed-42dc-96f7-43370fadde5e",
+                    "671fb71c-3304-4cac-b5f7-b51d3a620146"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            }
+        },
+        {
+            "query_id": "MMQ5",
+            "query": "What are the functional units of a computer?",
+            "text": {
+                "retrieved_ids": [
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_2_chunk_0",
+                    "DSCA-PartA.pdf_page_8_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0",
+                    "DSCA-PartA.pdf_page_3_chunk_0"
+                ],
+                "relevant_ids": [
+                    "DSCA-PartA.pdf_page_7_chunk_0"
+                ],
+                "true_positives": [
+                    "DSCA-PartA.pdf_page_7_chunk_0"
+                ],
+                "false_positives": [
+                    "DSCA-PartA.pdf_page_2_chunk_0",
+                    "DSCA-PartA.pdf_page_3_chunk_0",
+                    "DSCA-PartA.pdf_page_8_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            },
+            "images": {
+                "retrieved_ids": [
+                    "3d36b1e3-ce46-41a3-ad46-3232a0a4bf57",
+                    "80511b89-9882-4dd2-a4ee-af2269e64e11",
+                    "170ae335-59be-4360-a90e-23ba194afcc0",
+                    "d65f2ab9-2ba7-4e1d-9905-e035718a2846",
+                    "379f4774-0ce5-429a-a948-44e521d68754"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "170ae335-59be-4360-a90e-23ba194afcc0",
+                    "379f4774-0ce5-429a-a948-44e521d68754",
+                    "3d36b1e3-ce46-41a3-ad46-3232a0a4bf57",
+                    "80511b89-9882-4dd2-a4ee-af2269e64e11",
+                    "d65f2ab9-2ba7-4e1d-9905-e035718a2846"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            }
+        },
+        {
+            "query_id": "MMQ6",
+            "query": "Find the chart comparing anthropocentrism, biocentrism and ecocentrism.",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_5_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_4_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_6_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_9_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_4_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_5_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_6_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_9_chunk_0"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            },
+            "images": {
+                "retrieved_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "fa6e887e-d302-4d23-b052-e77df2234d25",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "10371187-bc0f-417c-8049-fa6b0c75e973",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13"
+                ],
+                "relevant_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672"
+                ],
+                "true_positives": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672"
+                ],
+                "false_positives": [
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "10371187-bc0f-417c-8049-fa6b0c75e973",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "fa6e887e-d302-4d23-b052-e77df2234d25"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            }
+        },
+        {
+            "query_id": "MMQ7",
+            "query": "Find the photograph showing toxic foam spilling onto a public road.",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_13_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_27_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_12_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_28_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_19_chunk_0"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_12_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_13_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_19_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_27_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_28_chunk_0"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            },
+            "images": {
+                "retrieved_ids": [
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "bef4ec7c-64fa-4282-8b65-1e0d08cea74c",
+                    "07152967-f4ea-4916-83d2-afc1adfad4d6",
+                    "88f1ffa5-4947-42bd-bb6a-8a5762b67b80"
+                ],
+                "relevant_ids": [
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c"
+                ],
+                "true_positives": [
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c"
+                ],
+                "false_positives": [
+                    "07152967-f4ea-4916-83d2-afc1adfad4d6",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "88f1ffa5-4947-42bd-bb6a-8a5762b67b80",
+                    "bef4ec7c-64fa-4282-8b65-1e0d08cea74c"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            }
+        },
+        {
+            "query_id": "MMQ8",
+            "query": "Find the photograph showing the electronic waste site in Ghana.",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_15_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_17_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_4_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_5_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [],
+                "true_positives": [],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_15_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_17_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_4_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_5_chunk_0"
+                ],
+                "true_positive_count": 0,
+                "false_positive_count": 5
+            },
+            "images": {
+                "retrieved_ids": [
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "fa6e887e-d302-4d23-b052-e77df2234d25",
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "10371187-bc0f-417c-8049-fa6b0c75e973"
+                ],
+                "relevant_ids": [
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13"
+                ],
+                "true_positives": [
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13"
+                ],
+                "false_positives": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "10371187-bc0f-417c-8049-fa6b0c75e973",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "fa6e887e-d302-4d23-b052-e77df2234d25"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            }
+        },
+        {
+            "query_id": "MMQ9",
+            "query": "Explain the function of the ALU and identify it in the basic computer architecture diagram.",
+            "text": {
+                "retrieved_ids": [
+                    "DSCA-PartA.pdf_page_9_chunk_0",
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_15_chunk_0",
+                    "DSCA-PartA.pdf_page_3_chunk_0",
+                    "DSCA-PartA.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0"
+                ],
+                "true_positives": [
+                    "DSCA-PartA.pdf_page_7_chunk_0",
+                    "DSCA-PartA.pdf_page_9_chunk_0"
+                ],
+                "false_positives": [
+                    "DSCA-PartA.pdf_page_15_chunk_0",
+                    "DSCA-PartA.pdf_page_2_chunk_0",
+                    "DSCA-PartA.pdf_page_3_chunk_0"
+                ],
+                "true_positive_count": 2,
+                "false_positive_count": 3
+            },
+            "images": {
+                "retrieved_ids": [
+                    "379f4774-0ce5-429a-a948-44e521d68754",
+                    "8917b854-3233-456c-a152-d32b43341a66",
+                    "d65f2ab9-2ba7-4e1d-9905-e035718a2846",
+                    "671fb71c-3304-4cac-b5f7-b51d3a620146",
+                    "3a49b904-4736-4fe1-a6d6-b72f9bc9cf8f"
+                ],
+                "relevant_ids": [
+                    "3a49b904-4736-4fe1-a6d6-b72f9bc9cf8f"
+                ],
+                "true_positives": [
+                    "3a49b904-4736-4fe1-a6d6-b72f9bc9cf8f"
+                ],
+                "false_positives": [
+                    "379f4774-0ce5-429a-a948-44e521d68754",
+                    "671fb71c-3304-4cac-b5f7-b51d3a620146",
+                    "8917b854-3233-456c-a152-d32b43341a66",
+                    "d65f2ab9-2ba7-4e1d-9905-e035718a2846"
+                ],
+                "true_positive_count": 1,
+                "false_positive_count": 4
+            }
+        },
+        {
+            "query_id": "MMQ10",
+            "query": "Explain environmental justice and compare the environmental philosophies shown in the document.",
+            "text": {
+                "retrieved_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "relevant_ids": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_4_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_5_chunk_0"
+                ],
+                "true_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_22_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                ],
+                "false_positives": [
+                    "Environmentalism and environmental Justice.pdf_page_1_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_21_chunk_0",
+                    "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                ],
+                "true_positive_count": 2,
+                "false_positive_count": 3
+            },
+            "images": {
+                "retrieved_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "88f1ffa5-4947-42bd-bb6a-8a5762b67b80"
+                ],
+                "relevant_ids": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f"
+                ],
+                "true_positives": [
+                    "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                    "0d51977f-ad84-4d00-be5e-f71311d5092f"
+                ],
+                "false_positives": [
+                    "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                    "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                    "88f1ffa5-4947-42bd-bb6a-8a5762b67b80"
+                ],
+                "true_positive_count": 2,
+                "false_positive_count": 3
+            }
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-from typing import List, Dict, Optional
+from typing import List, Dict
 
 from backend.app.embeddings.semantic_search import SemanticSearch
 from backend.app.embeddings.sparse_search import SparseSearch
@@ -16,17 +16,9 @@ class HybridSearch:
         query: str,
         top_k: int = 3,
         rrf_k: int = 60,
-        document_id: Optional[str] = None
+        document_id: str = None
     ) -> List[Dict]:
 
-        """
-        Combine dense and sparse retrieval using
-        Reciprocal Rank Fusion.
-
-        Supports optional document-specific retrieval.
-        """
-
-        # Step 1: Validate inputs
         if not query or not query.strip():
             raise ValueError("Search query cannot be empty.")
 
@@ -36,27 +28,25 @@ class HybridSearch:
         if rrf_k <= 0:
             raise ValueError("rrf_k must be positive.")
 
-        # Retrieve more candidates before fusion
         candidate_k = max(top_k * 5, 20)
 
-        # Step 2: Dense retrieval
+        # 1. Dense retrieval
         dense_results = self.dense_search.search(
             query=query,
             top_k=candidate_k,
             document_id=document_id
         )
 
-        # Step 3: Sparse retrieval
+        # 2. Sparse retrieval
         sparse_results = self.sparse_search.search(
             query=query,
             top_k=candidate_k,
             document_id=document_id
         )
 
-        # Step 4: Store combined rankings
+        # 3. Reciprocal Rank Fusion
         fused_results = {}
 
-        # Step 5: Add dense ranking contributions
         for rank, result in enumerate(dense_results, start=1):
 
             chunk_id = result["chunk_id"]
@@ -76,7 +66,6 @@ class HybridSearch:
 
             fused_results[chunk_id]["dense_rank"] = rank
 
-        # Step 6: Add sparse ranking contributions
         for rank, result in enumerate(sparse_results, start=1):
 
             chunk_id = result["chunk_id"]
@@ -96,12 +85,11 @@ class HybridSearch:
 
             fused_results[chunk_id]["sparse_rank"] = rank
 
-        # Step 7: Sort by combined RRF score
+        # 4. Sort by RRF score
         ranked_results = sorted(
             fused_results.values(),
             key=lambda item: item["rrf_score"],
             reverse=True
         )
 
-        # Step 8: Return final top-K results
         return ranked_results[:top_k]
