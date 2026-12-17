@@ -4,9 +4,14 @@ from typing import List, Dict, Tuple
 
 class ContextBuilder:
 
+    # ==================================================
+    # 1. TEXT-ONLY CONTEXT BUILDER
+    # ==================================================
+
     def build_context(self, documents: List[Dict]) -> str:
         """
         Build context from retrieved text documents.
+
         Maintains backward compatibility with the existing
         text-only RAG pipeline.
         """
@@ -32,18 +37,25 @@ Content:
 
         return "\n\n".join(context_parts)
 
+    # ==================================================
+    # 2. MULTIMODAL CONTEXT BUILDER
+    # ==================================================
+
     def build_multimodal_context(
         self,
         text_documents: List[Dict],
         image_documents: List[Dict]
     ) -> Tuple[str, List[Dict]]:
         """
-        Build a combined context from retrieved text chunks
-        and image descriptions.
+        Build combined context from:
+
+        1. Retrieved text chunks.
+        2. Retrieved image descriptions.
+        3. Gemini Vision analysis of original images.
 
         Returns:
-            context: Combined textual context.
-            sources: Metadata for citation validation.
+            context: Combined textual context for the LLM.
+            sources: Metadata used for citation validation.
         """
 
         context_parts = []
@@ -51,9 +63,9 @@ Content:
 
         source_index = 1
 
-        # -----------------------------------------
-        # STEP 1: Add retrieved text documents
-        # -----------------------------------------
+        # ------------------------------------------
+        # STEP 1: ADD RETRIEVED TEXT DOCUMENTS
+        # ------------------------------------------
 
         for document in text_documents:
 
@@ -62,6 +74,7 @@ Content:
             source = f"""
 [{source_id}]
 Source Type: Text
+
 Document: {document["document_name"]}
 Page: {document["page_number"]}
 
@@ -81,23 +94,43 @@ Content:
 
             source_index += 1
 
-        # -----------------------------------------
-        # STEP 2: Add retrieved image descriptions
-        # -----------------------------------------
+        # ------------------------------------------
+        # STEP 2: ADD RETRIEVED IMAGE DOCUMENTS
+        # ------------------------------------------
 
         for image in image_documents:
 
             source_id = f"Source {source_index}"
 
+            # Original caption generated during ingestion
+            image_description = image.get(
+                "description",
+                ""
+            )
+
+            # Query-specific analysis from Gemini Vision
+            vision_analysis = image.get(
+                "vision_analysis",
+                ""
+            )
+
+            # Fallback if Vision analysis is unavailable
+            if not vision_analysis:
+                vision_analysis = image_description
+
             source = f"""
 [{source_id}]
 Source Type: Image
+
 Document: {image["document_name"]}
 Page: {image["page_number"]}
 Image Filename: {image["filename"]}
 
-Image Description:
-{image["description"]}
+Original Image Description:
+{image_description}
+
+Query-Specific Visual Analysis:
+{vision_analysis}
 """
 
             context_parts.append(source.strip())
@@ -112,6 +145,10 @@ Image Description:
             })
 
             source_index += 1
+
+        # ------------------------------------------
+        # STEP 3: COMBINE ALL CONTEXT
+        # ------------------------------------------
 
         combined_context = "\n\n".join(context_parts)
 

@@ -24,79 +24,93 @@ from backend.app.services.citation_validator import CitationValidator
 from backend.app.services.conversation_service import ConversationService
 from backend.app.services.memory_service import MemoryService
 from backend.app.services.query_rewriter import QueryRewriter
+from backend.app.services.vision_service import VisionService
 
 
 logger = logging.getLogger(__name__)
 
 
-# --------------------------------------------------
+# ==================================================
 # FASTAPI APPLICATION
-# --------------------------------------------------
+# ==================================================
 
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
-    version="0.7.0"
+    version="0.8.0"
 )
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 
 
-# --------------------------------------------------
+# ==================================================
 # INITIALIZE SERVICES
-# --------------------------------------------------
+# ==================================================
 
+# Text embedding and retrieval
 embedding_service = EmbeddingService()
 
 semantic_search = SemanticSearch()
 hybrid_search = HybridSearch()
 reranker = Reranker()
 
-# Image semantic search
+# Image retrieval
 image_search = ImageSearch()
 
-# Context and LLM services
+# Direct image understanding
+vision_service = VisionService()
+
+# Context building
 context_builder = ContextBuilder()
+
+# LLM and LangChain
 prompt_builder = PromptBuilder()
 llm_service = LLMService()
 
-# LCEL answer-generation chain
 rag_answer_chain = RAGAnswerChain(
     prompt_builder=prompt_builder,
     llm_service=llm_service
 )
 
-relevance_checker = RelevanceChecker(min_score=-2.0)
+# Relevance and citation validation
+relevance_checker = RelevanceChecker(
+    min_score=-2.0
+)
+
 citation_validator = CitationValidator()
 
-# Conversation memory services
+# Conversation memory
 conversation_service = ConversationService()
 memory_service = MemoryService()
 query_rewriter = QueryRewriter()
 
 
-# --------------------------------------------------
+# ==================================================
 # REQUEST MODELS
-# --------------------------------------------------
+# ==================================================
 
 class SearchRequest(BaseModel):
+
     query: str = Field(min_length=1)
     top_k: int = Field(default=3, gt=0)
 
 
 class RerankSearchRequest(BaseModel):
+
     query: str = Field(min_length=1)
     top_k: int = Field(default=3, gt=0)
     candidate_k: int = Field(default=20, gt=0)
 
 
 class ImageSearchRequest(BaseModel):
+
     query: str = Field(min_length=1)
     top_k: int = Field(default=5, gt=0)
     document_id: UUID | None = None
 
 
 class AskRequest(BaseModel):
+
     query: str = Field(min_length=1)
 
     # Text retrieval
@@ -110,9 +124,9 @@ class AskRequest(BaseModel):
     conversation_id: UUID | None = None
 
 
-# --------------------------------------------------
-# HOME ENDPOINT
-# --------------------------------------------------
+# ==================================================
+# HOME
+# ==================================================
 
 @app.get("/")
 def home():
@@ -123,9 +137,9 @@ def home():
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # HEALTH CHECK
-# --------------------------------------------------
+# ==================================================
 
 @app.get("/health")
 def health_check():
@@ -135,9 +149,9 @@ def health_check():
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # PDF EXTRACTION AND CHUNKING
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/documents/extract")
 async def extract_document(file: UploadFile = File(...)):
@@ -179,9 +193,9 @@ async def extract_document(file: UploadFile = File(...)):
         await file.close()
 
 
-# --------------------------------------------------
-# PDF EMBEDDING GENERATION AND DATABASE STORAGE
-# --------------------------------------------------
+# ==================================================
+# PDF EMBEDDING GENERATION AND STORAGE
+# ==================================================
 
 @app.post("/documents/embed")
 async def embed_document(file: UploadFile = File(...)):
@@ -194,7 +208,7 @@ async def embed_document(file: UploadFile = File(...)):
 
     try:
 
-        # Step 1: Read and validate file size
+        # Step 1: Read PDF
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
         if len(pdf_bytes) > MAX_FILE_SIZE:
@@ -203,7 +217,7 @@ async def embed_document(file: UploadFile = File(...)):
                 detail="File size exceeds the 20 MB limit."
             )
 
-        # Step 2: Extract, clean and chunk PDF
+        # Step 2: Extract and chunk PDF
         document = process_pdf(
             pdf_bytes=pdf_bytes,
             filename=file.filename
@@ -214,14 +228,13 @@ async def embed_document(file: UploadFile = File(...)):
             document["chunks"]
         )
 
-        # Step 4: Store document and embeddings
+        # Step 4: Store document and chunks
         storage_result = save_document(
             filename=document["filename"],
             total_pages=document["total_pages"],
             embedded_chunks=embedded_chunks
         )
 
-        # Step 5: Return storage information
         return {
             "filename": document["filename"],
             "total_pages": document["total_pages"],
@@ -247,9 +260,9 @@ async def embed_document(file: UploadFile = File(...)):
         await file.close()
 
 
-# --------------------------------------------------
+# ==================================================
 # DENSE / SEMANTIC TEXT SEARCH
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/search/semantic")
 def semantic_search_endpoint(request: SearchRequest):
@@ -275,9 +288,9 @@ def semantic_search_endpoint(request: SearchRequest):
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # HYBRID TEXT SEARCH
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/search/hybrid")
 def hybrid_search_endpoint(request: SearchRequest):
@@ -303,9 +316,9 @@ def hybrid_search_endpoint(request: SearchRequest):
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # HYBRID SEARCH + CROSS-ENCODER RERANKING
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/search/reranked")
 def search_reranked(request: RerankSearchRequest):
@@ -318,13 +331,13 @@ def search_reranked(request: RerankSearchRequest):
 
     try:
 
-        # Step 1: Retrieve candidates using hybrid search
+        # Step 1: Retrieve candidates
         candidates = hybrid_search.search(
             query=request.query,
             top_k=request.candidate_k
         )
 
-        # Step 2: Rerank using Cross-Encoder
+        # Step 2: Rerank candidates
         results = reranker.rerank(
             query=request.query,
             documents=candidates,
@@ -346,9 +359,9 @@ def search_reranked(request: RerankSearchRequest):
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # IMAGE SEMANTIC SEARCH
-# --------------------------------------------------
+# ==================================================
 
 @app.post("/search/images")
 def image_search_endpoint(request: ImageSearchRequest):
@@ -379,30 +392,37 @@ def image_search_endpoint(request: ImageSearchRequest):
         )
 
 
-# --------------------------------------------------
+# ==================================================
 # MULTIMODAL RAG QUESTION ANSWERING
 #
-# Conversation Memory
-# Query Rewriting
-# Hybrid Text Retrieval
-# Cross-Encoder Reranking
-# Image Semantic Search
-# Multimodal Context Building
-# LangChain LCEL
-# Gemini / Groq
-# Citation Validation
-# --------------------------------------------------
+# 1. Conversation Memory
+# 2. Query Rewriting
+# 3. Hybrid Text Retrieval
+# 4. Cross-Encoder Reranking
+# 5. Image Semantic Retrieval
+# 6. Gemini Vision Analysis
+# 7. Multimodal Context Building
+# 8. LangChain LCEL
+# 9. Gemini / Groq Answer Generation
+# 10. Citation Validation
+# ==================================================
 
 @app.post("/ask")
 def ask_question(request: AskRequest):
 
+    # ------------------------------------------
+    # REQUEST VALIDATION
+    # ------------------------------------------
+
     if not request.query.strip():
+
         raise HTTPException(
             status_code=400,
             detail="Query cannot be empty."
         )
 
     if request.top_k > request.candidate_k:
+
         raise HTTPException(
             status_code=400,
             detail="top_k cannot exceed candidate_k."
@@ -410,9 +430,9 @@ def ask_question(request: AskRequest):
 
     try:
 
-        # ------------------------------------------
+        # ==========================================
         # STEP 1: CREATE OR RETRIEVE CONVERSATION
-        # ------------------------------------------
+        # ==========================================
 
         if request.conversation_id is None:
 
@@ -435,17 +455,17 @@ def ask_question(request: AskRequest):
                     detail="Conversation not found."
                 )
 
-        # ------------------------------------------
+        # ==========================================
         # STEP 2: RETRIEVE CONVERSATION HISTORY
-        # ------------------------------------------
+        # ==========================================
 
         history = memory_service.get_conversation_history(
             conversation_id
         )
 
-        # ------------------------------------------
+        # ==========================================
         # STEP 3: SAVE USER MESSAGE
-        # ------------------------------------------
+        # ==========================================
 
         conversation_service.save_message(
             conversation_id=conversation_id,
@@ -453,9 +473,9 @@ def ask_question(request: AskRequest):
             content=request.query
         )
 
-        # ------------------------------------------
+        # ==========================================
         # STEP 4: QUERY REWRITING
-        # ------------------------------------------
+        # ==========================================
 
         rewritten_query = query_rewriter.rewrite_query(
             current_query=request.query,
@@ -472,9 +492,9 @@ def ask_question(request: AskRequest):
             rewritten_query
         )
 
-        # ------------------------------------------
+        # ==========================================
         # STEP 5: HYBRID TEXT RETRIEVAL
-        # ------------------------------------------
+        # ==========================================
 
         text_candidates = hybrid_search.search(
             query=rewritten_query,
@@ -486,9 +506,9 @@ def ask_question(request: AskRequest):
             len(text_candidates)
         )
 
-        # ------------------------------------------
+        # ==========================================
         # STEP 6: CROSS-ENCODER RERANKING
-        # ------------------------------------------
+        # ==========================================
 
         if text_candidates:
 
@@ -513,9 +533,9 @@ def ask_question(request: AskRequest):
             len(relevant_text_results)
         )
 
-        # ------------------------------------------
-        # STEP 7: IMAGE SEMANTIC SEARCH
-        # ------------------------------------------
+        # ==========================================
+        # STEP 7: IMAGE SEMANTIC RETRIEVAL
+        # ==========================================
 
         image_results = image_search.search_images(
             query=rewritten_query,
@@ -523,13 +543,46 @@ def ask_question(request: AskRequest):
         )
 
         logger.info(
-            "Relevant images retrieved: %s",
+            "Images retrieved: %s",
             len(image_results)
         )
 
-        # ------------------------------------------
-        # STEP 8: CHECK RETRIEVAL RESULTS
-        # ------------------------------------------
+        # ==========================================
+        # STEP 8: DIRECT IMAGE UNDERSTANDING
+        # ==========================================
+
+        image_results = vision_service.analyze_images(
+            images=image_results,
+            query=rewritten_query
+        )
+
+        # Count successful Vision analyses
+        vision_success_count = sum(
+            1
+            for image in image_results
+            if image.get("vision_status") == "success"
+        )
+
+        vision_fallback_count = sum(
+            1
+            for image in image_results
+            if image.get("vision_status") == "fallback"
+        )
+
+        logger.info(
+            "Gemini Vision successful analyses: %s/%s",
+            vision_success_count,
+            len(image_results)
+        )
+
+        logger.info(
+            "Gemini Vision fallback images: %s",
+            vision_fallback_count
+        )
+
+        # ==========================================
+        # STEP 9: CHECK RETRIEVAL RESULTS
+        # ==========================================
 
         if not relevant_text_results and not image_results:
 
@@ -549,14 +602,21 @@ def ask_question(request: AskRequest):
                 "query": request.query,
                 "rewritten_query": rewritten_query,
                 "conversation_id": str(conversation_id),
+
                 "answer": answer,
                 "llm_provider": None,
+
                 "total_sources": 0,
                 "text_source_count": 0,
                 "image_source_count": 0,
+
+                "vision_success_count": 0,
+                "vision_fallback_count": 0,
+
                 "text_sources": [],
                 "image_sources": [],
                 "sources": [],
+
                 "citation_validation": {
                     "valid": True,
                     "valid_citations": [],
@@ -564,9 +624,9 @@ def ask_question(request: AskRequest):
                 }
             }
 
-        # ------------------------------------------
-        # STEP 9: BUILD MULTIMODAL CONTEXT
-        # ------------------------------------------
+        # ==========================================
+        # STEP 10: BUILD MULTIMODAL CONTEXT
+        # ==========================================
 
         context, sources = (
             context_builder.build_multimodal_context(
@@ -580,13 +640,17 @@ def ask_question(request: AskRequest):
             len(sources)
         )
 
-        # ------------------------------------------
-        # STEP 10: GENERATE ANSWER USING LCEL
-        # ------------------------------------------
+        # ==========================================
+        # STEP 11: FORMAT CONVERSATION HISTORY
+        # ==========================================
 
         conversation_history = memory_service.format_history(
             history
         )
+
+        # ==========================================
+        # STEP 12: GENERATE ANSWER USING LCEL
+        # ==========================================
 
         answer = rag_answer_chain.invoke(
             query=rewritten_query,
@@ -594,9 +658,9 @@ def ask_question(request: AskRequest):
             history=conversation_history
         )
 
-        # ------------------------------------------
-        # STEP 11: SEPARATE TEXT AND IMAGE SOURCES
-        # ------------------------------------------
+        # ==========================================
+        # STEP 13: SEPARATE TEXT AND IMAGE SOURCES
+        # ==========================================
 
         text_sources = [
             source
@@ -610,18 +674,18 @@ def ask_question(request: AskRequest):
             if source["source_type"] == "image"
         ]
 
-        # ------------------------------------------
-        # STEP 12: VALIDATE CITATIONS
-        # ------------------------------------------
+        # ==========================================
+        # STEP 14: CITATION VALIDATION
+        # ==========================================
 
         citation_result = citation_validator.validate(
             answer=answer,
             sources=sources
         )
 
-        # ------------------------------------------
-        # STEP 13: SAVE ASSISTANT RESPONSE
-        # ------------------------------------------
+        # ==========================================
+        # STEP 15: SAVE ASSISTANT RESPONSE
+        # ==========================================
 
         conversation_service.save_message(
             conversation_id=conversation_id,
@@ -630,31 +694,48 @@ def ask_question(request: AskRequest):
             sources=sources
         )
 
-        # ------------------------------------------
-        # STEP 14: RETURN FINAL RESPONSE
-        # ------------------------------------------
+        # ==========================================
+        # STEP 16: RETURN FINAL RESPONSE
+        # ==========================================
 
         return {
+
             "query": request.query,
+
             "rewritten_query": rewritten_query,
+
             "conversation_id": str(conversation_id),
 
             "answer": answer,
 
             "llm_provider": llm_service.last_provider,
 
+            # Source statistics
             "total_sources": len(sources),
 
             "text_source_count": len(text_sources),
+
             "image_source_count": len(image_sources),
 
+            # Vision statistics
+            "vision_success_count": vision_success_count,
+
+            "vision_fallback_count": vision_fallback_count,
+
+            # Source metadata
             "text_sources": text_sources,
+
             "image_sources": image_sources,
 
             "sources": sources,
 
+            # Citation validation
             "citation_validation": citation_result
         }
+
+    # ==========================================
+    # ERROR HANDLING
+    # ==========================================
 
     except HTTPException:
         raise
