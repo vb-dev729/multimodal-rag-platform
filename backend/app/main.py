@@ -1,4 +1,3 @@
-
 import logging
 from uuid import UUID
 
@@ -14,6 +13,8 @@ from backend.app.embeddings.reranker import Reranker
 from backend.app.embeddings.image_search import ImageSearch
 
 from backend.app.services.document_store import save_document
+from backend.app.services.document_service import DocumentService
+
 from backend.app.services.context_builder import ContextBuilder
 from backend.app.services.prompt_builder import PromptBuilder
 from backend.app.services.llm_service import LLMService
@@ -37,7 +38,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
-    version="0.8.0"
+    version="0.9.0"
 )
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
@@ -60,6 +61,9 @@ image_search = ImageSearch()
 # Direct image understanding
 vision_service = VisionService()
 
+# Document management
+document_service = DocumentService()
+
 # Context building
 context_builder = ContextBuilder()
 
@@ -74,7 +78,7 @@ rag_answer_chain = RAGAnswerChain(
 
 # Relevance and citation validation
 relevance_checker = RelevanceChecker(
-    min_score=-2.0
+    min_score=-5.0
 )
 
 citation_validator = CitationValidator()
@@ -119,6 +123,9 @@ class AskRequest(BaseModel):
 
     # Image retrieval
     image_top_k: int = Field(default=3, gt=0)
+
+    # Document-specific retrieval
+    document_id: UUID | None = None
 
     # Conversation memory
     conversation_id: UUID | None = None
@@ -373,7 +380,7 @@ def image_search_endpoint(request: ImageSearchRequest):
             top_k=request.top_k,
             document_id=(
                 str(request.document_id)
-                if request.document_id
+                if request.document_id is not None
                 else None
             )
         )
@@ -405,6 +412,7 @@ def image_search_endpoint(request: ImageSearchRequest):
 # 8. LangChain LCEL
 # 9. Gemini / Groq Answer Generation
 # 10. Citation Validation
+# 11. Document-Specific Retrieval
 # ==================================================
 
 @app.post("/ask")
@@ -482,14 +490,12 @@ def ask_question(request: AskRequest):
             conversation_history=history
         )
 
-        logger.info(
-            "Original query: %s",
-            request.query
-        )
+        logger.info("Original query: %s", request.query)
+        logger.info("Rewritten query: %s", rewritten_query)
 
         logger.info(
-            "Rewritten query: %s",
-            rewritten_query
+            "Document filter: %s",
+            request.document_id
         )
 
         # ==========================================
@@ -498,7 +504,12 @@ def ask_question(request: AskRequest):
 
         text_candidates = hybrid_search.search(
             query=rewritten_query,
-            top_k=request.candidate_k
+            top_k=request.candidate_k,
+            document_id=(
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            )
         )
 
         logger.info(
@@ -539,7 +550,12 @@ def ask_question(request: AskRequest):
 
         image_results = image_search.search_images(
             query=rewritten_query,
-            top_k=request.image_top_k
+            top_k=request.image_top_k,
+            document_id=(
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            )
         )
 
         logger.info(
@@ -556,7 +572,6 @@ def ask_question(request: AskRequest):
             query=rewritten_query
         )
 
-        # Count successful Vision analyses
         vision_success_count = sum(
             1
             for image in image_results
@@ -602,6 +617,12 @@ def ask_question(request: AskRequest):
                 "query": request.query,
                 "rewritten_query": rewritten_query,
                 "conversation_id": str(conversation_id),
+
+                "document_id": (
+                    str(request.document_id)
+                    if request.document_id is not None
+                    else None
+                ),
 
                 "answer": answer,
                 "llm_provider": None,
@@ -699,37 +720,32 @@ def ask_question(request: AskRequest):
         # ==========================================
 
         return {
-
             "query": request.query,
-
             "rewritten_query": rewritten_query,
-
             "conversation_id": str(conversation_id),
+
+            "document_id": (
+                str(request.document_id)
+                if request.document_id is not None
+                else None
+            ),
 
             "answer": answer,
 
             "llm_provider": llm_service.last_provider,
 
-            # Source statistics
             "total_sources": len(sources),
 
             "text_source_count": len(text_sources),
-
             "image_source_count": len(image_sources),
 
-            # Vision statistics
             "vision_success_count": vision_success_count,
-
             "vision_fallback_count": vision_fallback_count,
 
-            # Source metadata
             "text_sources": text_sources,
-
             "image_sources": image_sources,
-
             "sources": sources,
 
-            # Citation validation
             "citation_validation": citation_result
         }
 
@@ -759,4 +775,111 @@ def ask_question(request: AskRequest):
                 "Multimodal RAG answer generation failed. "
                 "Check the backend logs."
             )
+        )
+
+
+# ==================================================
+# DOCUMENT MANAGEMENT
+# ==================================================
+
+
+# ------------------------------------------
+# GET ALL DOCUMENTS
+# ------------------------------------------
+
+@app.get("/documents")
+def get_all_documents():
+
+    try:
+
+        documents = document_service.get_all_documents()
+
+        return {
+            "total_documents": len(documents),
+            "documents": documents
+        }
+
+    except Exception:
+
+        logger.exception(
+            "Failed to retrieve documents"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve documents."
+        )
+
+
+# ------------------------------------------
+# GET DOCUMENT DETAILS
+# ------------------------------------------
+
+@app.get("/documents/{document_id}")
+def get_document(document_id: UUID):
+
+    try:
+
+        document = document_service.get_document(
+            document_id=document_id
+        )
+
+        if not document:
+
+            raise HTTPException(
+                status_code=404,
+                detail="Document not found."
+            )
+
+        return document
+
+    except HTTPException:
+        raise
+
+    except Exception:
+
+        logger.exception(
+            "Failed to retrieve document"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve document."
+        )
+
+
+# ------------------------------------------
+# DELETE DOCUMENT
+# ------------------------------------------
+
+@app.delete("/documents/{document_id}")
+def delete_document(document_id: UUID):
+
+    try:
+
+        result = document_service.delete_document(
+            document_id=document_id
+        )
+
+        if not result:
+
+            raise HTTPException(
+                status_code=404,
+                detail="Document not found."
+            )
+
+        return result
+
+    except HTTPException:
+        raise
+
+    except Exception:
+
+        logger.exception(
+            "Failed to delete document"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete document."
         )

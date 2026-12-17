@@ -1,5 +1,6 @@
 import re
-from typing import List, Dict
+from typing import List, Dict, Optional
+from uuid import UUID
 
 from rank_bm25 import BM25Okapi
 from sqlalchemy.orm import Session
@@ -35,11 +36,15 @@ class SparseSearch:
     def search(
         self,
         query: str,
-        top_k: int = 3
+        top_k: int = 3,
+        document_id: Optional[str] = None
     ) -> List[Dict]:
 
         """
         Retrieve relevant chunks using BM25.
+
+        If document_id is provided, search only that document.
+        Otherwise, search across all documents.
         """
 
         if not query or not query.strip():
@@ -48,19 +53,32 @@ class SparseSearch:
         if top_k <= 0:
             raise ValueError("top_k must be positive.")
 
+        document_uuid = None
+
+        if document_id is not None:
+            try:
+                document_uuid = UUID(str(document_id))
+            except ValueError:
+                raise ValueError("Invalid document_id.")
+
         # Step 1: Tokenize query
         query_tokens = self.tokenize(query)
 
         if not query_tokens:
             return []
 
-        # Step 2: Retrieve stored chunks from PostgreSQL
+        # Step 2: Retrieve chunks from PostgreSQL
         with Session(engine) as session:
 
-            rows = (
-                session.query(DocumentChunk)
-                .all()
-            )
+            db_query = session.query(DocumentChunk)
+
+            # Apply document-specific filtering
+            if document_uuid is not None:
+                db_query = db_query.filter(
+                    DocumentChunk.document_id == document_uuid
+                )
+
+            rows = db_query.all()
 
             if not rows:
                 return []
@@ -92,7 +110,6 @@ class SparseSearch:
 
                 score = float(scores[index])
 
-                # Ignore chunks with no matching terms
                 if score <= 0:
                     continue
 
@@ -100,6 +117,7 @@ class SparseSearch:
 
                 results.append({
                     "chunk_id": chunk.chunk_id,
+                    "document_id": str(chunk.document_id),
                     "document_name": chunk.document.filename,
                     "page_number": chunk.page_number,
                     "chunk_index": chunk.chunk_index,

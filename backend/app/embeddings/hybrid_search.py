@@ -1,4 +1,4 @@
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from backend.app.embeddings.semantic_search import SemanticSearch
 from backend.app.embeddings.sparse_search import SparseSearch
@@ -15,12 +15,15 @@ class HybridSearch:
         self,
         query: str,
         top_k: int = 3,
-        rrf_k: int = 60
+        rrf_k: int = 60,
+        document_id: Optional[str] = None
     ) -> List[Dict]:
 
         """
         Combine dense and sparse retrieval using
         Reciprocal Rank Fusion.
+
+        Supports optional document-specific retrieval.
         """
 
         # Step 1: Validate inputs
@@ -39,13 +42,15 @@ class HybridSearch:
         # Step 2: Dense retrieval
         dense_results = self.dense_search.search(
             query=query,
-            top_k=candidate_k
+            top_k=candidate_k,
+            document_id=document_id
         )
 
         # Step 3: Sparse retrieval
         sparse_results = self.sparse_search.search(
             query=query,
-            top_k=candidate_k
+            top_k=candidate_k,
+            document_id=document_id
         )
 
         # Step 4: Store combined rankings
