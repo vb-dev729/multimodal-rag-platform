@@ -1,0 +1,1804 @@
+{
+    "evaluation_summary": {
+        "total_questions": 10,
+        "successful_questions": 10,
+        "failed_questions": 0,
+        "average_required_point_coverage": 1.0,
+        "average_citation_coverage": 1.0,
+        "average_citation_support_accuracy": 1.0,
+        "average_latency_seconds": 28.073
+    },
+    "individual_results": [
+        {
+            "query_id": "AEQ1",
+            "query": "What is environmental justice?",
+            "question_type": "factual",
+            "answerable": true,
+            "answer": "Based on the provided documents, **environmental justice** is defined as the fair treatment and meaningful involvement of all people—regardless of race, color, national origin, or income—with respect to the development, implementation, and enforcement of environmental laws, regulations, and policies [Source 1]. \n\nAdditionally, the fundamental concepts and principles of environmental justice include:\n1. Avoiding, minimizing, or mitigating disproportionately high and adverse human health or environmental effects (including social and economic effects) on minority and low-income populations [Source 2].\n2. Ensuring full and fair participation by all potentially affected communities in the decision-making process [Source 2].\n3. Preventing the denial of, reduction in, or significant delay in the receipt of benefits by minority and low-income populations [Source 2].",
+            "reference_answer": "Environmental justice refers to the fair treatment and meaningful involvement of all people in the development, implementation, and enforcement of environmental laws, regulations, and policies.",
+            "expected_modalities": [
+                "text"
+            ],
+            "retrieval": {
+                "text_source_count": 5,
+                "image_source_count": 3,
+                "total_sources": 8,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 22,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_22_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 23,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 21,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_21_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 1,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_1_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 2,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 6",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 7,
+                        "image_id": "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                        "image_filename": "page_7_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 3,
+                        "image_id": "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                        "image_filename": "page_3_image_1.png"
+                    },
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 13,
+                        "image_id": "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                        "image_filename": "page_13_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Fair treatment of all people",
+                    "Meaningful involvement of all people",
+                    "Involvement in environmental decision-making"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Fair treatment of all people",
+                        "covered": true,
+                        "reason": "The answer explicitly states that environmental justice is defined as the 'fair treatment ... of all people'."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Meaningful involvement of all people",
+                        "covered": true,
+                        "reason": "The answer includes the 'meaningful involvement of all people' in its definition of environmental justice."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Involvement in environmental decision-making",
+                        "covered": true,
+                        "reason": "The answer covers involvement in decision-making by mentioning the enforcement of environmental laws/policies and ensuring full and fair participation in the decision-making process."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1",
+                    "Source 2"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 4,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 4,
+                "claim_verifications": [
+                    {
+                        "claim": "Environmental justice is defined as the fair treatment and meaningful involvement of all people—regardless of race, color, national origin, or income—with respect to the development, implementation, and enforcement of environmental laws, regulations, and policies",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 content matches the definition of environmental justice provided in the claim word-for-word."
+                    },
+                    {
+                        "claim": "Avoiding, minimizing, or mitigating disproportionately high and adverse human health or environmental effects (including social and economic effects) on minority and low-income populations",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 lists this exact point as the first fundamental environmental justice principle."
+                    },
+                    {
+                        "claim": "Ensuring full and fair participation by all potentially affected communities in the decision-making process",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 lists this exact point as the second fundamental environmental justice principle."
+                    },
+                    {
+                        "claim": "Preventing the denial of, reduction in, or significant delay in the receipt of benefits by minority and low-income populations",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 lists this exact point as the third fundamental environmental justice principle."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 36.165,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ2",
+            "query": "What are the fundamental principles of environmental justice?",
+            "question_type": "factual",
+            "answerable": true,
+            "answer": "Based on the provided documents, environmental justice has three fundamental principles:\n\n1. **To avoid, minimize, or mitigate disproportionately high and adverse human health or environmental effects** (including social and economic effects) on minority and low-income populations [Source 1].\n2. **To ensure the full and fair participation** by all potentially affected communities in the decision-making process [Source 1].\n3. **To prevent the denial of, reduction in, or significant delay in the receipt of benefits** by minority and low-income populations [Source 1].",
+            "reference_answer": "The principles include avoiding disproportionately high adverse environmental and health effects on minority and low-income populations, ensuring fair participation in decision-making, and preventing the denial or reduction of environmental benefits.",
+            "expected_modalities": [
+                "text"
+            ],
+            "retrieval": {
+                "text_source_count": 5,
+                "image_source_count": 3,
+                "total_sources": 8,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 23,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 22,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_22_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 1,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_1_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 21,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_21_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 2,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 6",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 7,
+                        "image_id": "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                        "image_filename": "page_7_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 3,
+                        "image_id": "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                        "image_filename": "page_3_image_1.png"
+                    },
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 13,
+                        "image_id": "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                        "image_filename": "page_13_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Avoid disproportionately high adverse effects",
+                    "Ensure fair participation in decision-making",
+                    "Prevent denial or reduction of environmental benefits"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Avoid disproportionately high adverse effects",
+                        "covered": true,
+                        "reason": "The generated answer explicitly includes the principle to avoid, minimize, or mitigate disproportionately high and adverse human health or environmental effects on minority and low-income populations."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Ensure fair participation in decision-making",
+                        "covered": true,
+                        "reason": "The generated answer covers this point by stating the principle to ensure full and fair participation by all potentially affected communities in the decision-making process."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Prevent denial or reduction of environmental benefits",
+                        "covered": true,
+                        "reason": "The generated answer covers this point by including the principle to prevent the denial of, reduction in, or significant delay in the receipt of benefits by minority and low-income populations."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 3,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 3,
+                "claim_verifications": [
+                    {
+                        "claim": "To avoid, minimize, or mitigate disproportionately high and adverse human health or environmental effects (including social and economic effects) on minority and low-income populations",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 explicitly lists this as the first fundamental Environmental Justice principle: 'To avoid, minimize, or mitigate disproportionately high and adverse human health or environmental effects, including social and economic effects, on minority populations and low-income populations.'"
+                    },
+                    {
+                        "claim": "To ensure the full and fair participation by all potentially affected communities in the decision-making process",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 explicitly lists this as the second fundamental Environmental Justice principle: 'To ensure the full and fair participation by all potentially affected communities in the decision-making process.'"
+                    },
+                    {
+                        "claim": "To prevent the denial of, reduction in, or significant delay in the receipt of benefits by minority and low-income populations",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 explicitly lists this as the third fundamental Environmental Justice principle: 'To prevent the denial of, reduction in, or significant delay in the receipt of benefits by minority populations and low-income populations.'"
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 23.241,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ3",
+            "query": "Explain anthropocentrism, biocentrism and ecocentrism.",
+            "question_type": "multi_concept",
+            "answerable": true,
+            "answer": "Based on the provided documents, anthropocentrism, biocentrism, and ecocentrism are environmental philosophies defined as follows:\n\n* **Anthropocentrism:** This is the view or belief that human beings are superior to all other organisms and considers human beings to be the most important [Source 1, Source 6]. In a diagrammatic overview, anthropocentric thinking is human-centered, viewing humans as the central or most significant entities and evaluating nature based on its utility and value to humans [Source 7].\n* **Biocentrism:** This perspective places greater importance on the living components of the environment and focuses on all living things [Source 1, Source 6]. Biocentric thinkers often emphasize the value of individual organisms and accord the natural world a high degree of intrinsic value [Source 2]. A biocentric perspective is life-centered, extending inherent value to all living organisms regardless of their usefulness to humans [Source 7]. \n* **Ecocentrism:** This is a perspective that places importance on the ecosystem as a whole, focusing on ecosystems and considering both biotic (living) and abiotic (non-living) factors as important [Source 1, Source 2, Source 6]. Ecocentric thinkers tend to take a more holistic approach, giving value to species, ecosystems, or the Earth as a whole, while also opposing anthropocentric views and according the natural world high intrinsic value [Source 2].",
+            "reference_answer": "Anthropocentrism places human beings at the centre of moral consideration. Biocentrism considers all living organisms morally significant. Ecocentrism considers the entire ecological system, including living and non-living components.",
+            "expected_modalities": [
+                "text",
+                "image"
+            ],
+            "retrieval": {
+                "text_source_count": 5,
+                "image_source_count": 3,
+                "total_sources": 8,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 4,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_4_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 5,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_5_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 6,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_6_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 2,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 8,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_8_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 6",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 7,
+                        "image_id": "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                        "image_filename": "page_7_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 3,
+                        "image_id": "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                        "image_filename": "page_3_image_1.png"
+                    },
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 15,
+                        "image_id": "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                        "image_filename": "page_15_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Anthropocentrism focuses on human beings",
+                    "Biocentrism focuses on living organisms",
+                    "Ecocentrism focuses on the entire ecological system"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Anthropocentrism focuses on human beings",
+                        "covered": true,
+                        "reason": "The answer clearly explains that anthropocentrism is human-centered and focuses on human beings."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Biocentrism focuses on living organisms",
+                        "covered": true,
+                        "reason": "The answer clearly states that biocentrism is life-centered and focuses on all living things and organisms."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Ecocentrism focuses on the entire ecological system",
+                        "covered": true,
+                        "reason": "The answer clearly indicates that ecocentrism focuses on the ecosystem as a whole, considering both biotic and abiotic factors."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1",
+                    "Source 2",
+                    "Source 6",
+                    "Source 7"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 6,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 6,
+                "claim_verifications": [
+                    {
+                        "claim": "Anthropocentrism is the view or belief that human beings are superior to all other organisms and considers human beings to be the most important.",
+                        "citations": [
+                            "Source 1",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 states 'Anthropocentrism is the view or belief that human beings are superior to all other organisms' and 'anthropocentrism considers human beings the most important'. Source 6's query-specific analysis for Anthropocentrism also confirms these points."
+                    },
+                    {
+                        "claim": "In a diagrammatic overview, anthropocentric thinking is human-centered, viewing humans as the central or most significant entities and evaluating nature based on its utility and value to humans.",
+                        "citations": [
+                            "Source 7"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 7 states that 'an anthropocentric perspective is human-centered, viewing humans as the central or most significant entities in the universe, and evaluating nature based on its utility and value to human beings.'"
+                    },
+                    {
+                        "claim": "Biocentrism places greater importance on the living components of the environment and focuses on all living things.",
+                        "citations": [
+                            "Source 1",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 states 'biocentrism places greater importance on living components of the environment'. Source 6's query-specific analysis for Biocentrism states that it 'Focuses on all living things'."
+                    },
+                    {
+                        "claim": "Biocentric thinkers often emphasize the value of individual organisms and accord the natural world a high degree of intrinsic value.",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 explicitly states 'Biocentric thinkers often emphasize the value of individual organisms' and that both biocentrism and ecocentrism 'accord it [the natural world] high degrees of intrinsic value.'"
+                    },
+                    {
+                        "claim": "A biocentric perspective is life-centered, extending inherent value to all living organisms regardless of their usefulness to humans.",
+                        "citations": [
+                            "Source 7"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 7 states 'A biocentric perspective is life-centered rather than human-centered. It extends inherent value to all living organisms, recognizing that every life form has a right to exist regardless of its usefulness to humans.'"
+                    },
+                    {
+                        "claim": "Ecocentrism is a perspective that places importance on the ecosystem as a whole, focusing on ecosystems and considering both biotic (living) and abiotic (non-living) factors as important, while eclectic thinkers tend to take a more holistic approach, giving value to species, ecosystems, or the Earth as a whole, while also opposing anthropocentric views and according the natural world high intrinsic value.",
+                        "citations": [
+                            "Source 1",
+                            "Source 2",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 states 'ecocentrism is a perspective that places importance on the ecosystem as a whole' and 'considers both biotic and abiotic factors as important.' Source 2 discusses opposing anthropocentric views, according high intrinsic value to the natural world, taking a more holistic approach, and giving value to species, ecosystems, or the earth as a whole. Source 6 confirms ecocentrism focuses on the ecosystem as a whole and considers both biotic and abiotic factors."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 34.472,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ4",
+            "query": "What is the difference between biocentrism and ecocentrism?",
+            "question_type": "comparison",
+            "answerable": true,
+            "answer": "Based on the provided documents, the differences between biocentrism and ecocentrism are as follows:\n\n* **Focus and Value:** \n  * **Biocentrism** places its focus and value primarily on living components and individual living organisms, such as animals and sometimes plants (biotic factors) [Source 1, Source 2, Source 6]. \n  * **Ecocentrism** takes a more holistic approach, focusing on the ecosystem as a whole, including species, ecosystems, the Earth, and abiotic (non-living) factors like rivers and watersheds [Source 1, Source 3, Source 6].\n\n* **Consideration of Factors:**\n  * **Biocentrism** considers biotic (living) factors important [Source 2, Source 6].\n  * **Ecocentrism** considers both biotic (living) and abiotic (non-living) factors as important [Source 2, Source 6].",
+            "reference_answer": "Biocentrism gives moral importance to living organisms, whereas ecocentrism considers the entire ecosystem, including both living and non-living components.",
+            "expected_modalities": [
+                "text"
+            ],
+            "retrieval": {
+                "text_source_count": 5,
+                "image_source_count": 3,
+                "total_sources": 8,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 5,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_5_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 4,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_4_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 6,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_6_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 9,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_9_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 2,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 6",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 7,
+                        "image_id": "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                        "image_filename": "page_7_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 3,
+                        "image_id": "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                        "image_filename": "page_3_image_1.png"
+                    },
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 18,
+                        "image_id": "fa6e887e-d302-4d23-b052-e77df2234d25",
+                        "image_filename": "page_18_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Biocentrism considers living organisms",
+                    "Ecocentrism considers the entire ecosystem",
+                    "Ecocentrism includes non-living components"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Biocentrism considers living organisms",
+                        "covered": true,
+                        "reason": "The answer states that biocentrism places its focus and value primarily on living components and individual living organisms."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Ecocentrism considers the entire ecosystem",
+                        "covered": true,
+                        "reason": "The answer states that ecocentrism takes a holistic approach, focusing on the ecosystem as a whole."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Ecocentrism includes non-living components",
+                        "covered": true,
+                        "reason": "The answer explicitly states that ecocentrism considers abiotic (non-living) factors as important."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1",
+                    "Source 2",
+                    "Source 3",
+                    "Source 6"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 4,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 4,
+                "claim_verifications": [
+                    {
+                        "claim": "Biocentrism places its focus and value primarily on living components and individual living organisms, such as animals and sometimes plants (biotic factors)",
+                        "citations": [
+                            "Source 1",
+                            "Source 2",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 states that focus and value are placed on living organisms (animals and perhaps plants) and individual organisms. Source 2 states biocentrism places greater importance on living components. Source 6 confirms the focus on all living things and biotic factors."
+                    },
+                    {
+                        "claim": "Ecocentrism takes a more holistic approach, focusing on the ecosystem as a whole, including species, ecosystems, the Earth, and abiotic (non-living) factors like rivers and watersheds",
+                        "citations": [
+                            "Source 1",
+                            "Source 3",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 mentions ecocentric views include abiotic factors like rivers, systems like ecosystems and watersheds, and a holistic approach giving value to species, ecosystems, or the earth. Source 3 mentions a holistic approach emphasizing ecosystems, species, and the planet as a whole. Source 6 confirms the focus on the ecosystem as a whole and abiotic factors."
+                    },
+                    {
+                        "claim": "Biocentrism considers biotic (living) factors important",
+                        "citations": [
+                            "Source 2",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 explicitly states that 'biocentrism considers biotic factors important'. Source 6 confirms that biocentrism 'Considers biotic factors important.'"
+                    },
+                    {
+                        "claim": "Ecocentrism considers both biotic (living) and abiotic (non-living) factors as important",
+                        "citations": [
+                            "Source 2",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 explicitly states that 'ecocentrism considers both biotic and abiotic factors as important'. Source 6 confirms that ecocentrism 'Considers both biotic and abiotic factors as important.'"
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 31.001,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ5",
+            "query": "What environmental movements in India are shown in the document?",
+            "question_type": "image_based",
+            "answerable": true,
+            "answer": "Based on the provided documents, the environmental movements in India mentioned in the text and shown in the map include:\n\n* **Chipko Andolan (Chipko Movement)** – Located in Uttarakhand [Source 3, Source 5].\n* **Silent Valley Movement** – A movement that took place in Kerala in 1978 to save the valley and its biodiversity from a proposed hydroelectric dam project [Source 3, Source 5].\n* **Tehri Dam (Save the Bhagirathi and Stop Tehri Dam)** – Located in Uttarakhand [Source 3, Source 5].\n* **Narmada Bachao (Save the Narmada Movement / Sardar Sarovar Dam / Narmada Sagar Dam)** – Located across Gujarat and Madhya Pradesh along the Narmada River [Source 5].\n\nAdditionally, according to the map description, several other Indian environmental movements, campaigns, and protests are shown across different regions:\n* Movement Against Limestone Quarrying in Doon Valley [Source 5].\n* Rural Women's Advancement Society [Source 5].\n* Movement by Youth and Tribal Groups Opposing Bauxite Mining in Gandhamardan Hills [Source 5].\n* Movement by Tribal Groups Against Baliapal and Bhogarai Test Range [Source 5].\n* Gumti Dam [Source 5].\n* Groups Opposing Kaiga Nuclear Power Plant [Source 5].\n* Appiko Movement [Source 5].",
+            "reference_answer": "The document's map identifies environmental movements including the Chipko Movement, Save the Narmada Movement and Silent Valley Movement.",
+            "expected_modalities": [
+                "image"
+            ],
+            "retrieval": {
+                "text_source_count": 4,
+                "image_source_count": 3,
+                "total_sources": 7,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 2,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 27,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_27_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 25,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_25_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 4,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_4_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 5",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 25,
+                        "image_id": "10371187-bc0f-417c-8049-fa6b0c75e973",
+                        "image_filename": "page_25_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 6",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 7,
+                        "image_id": "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                        "image_filename": "page_7_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 3,
+                        "image_id": "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                        "image_filename": "page_3_image_1.png"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Chipko Movement",
+                    "Save the Narmada Movement",
+                    "Silent Valley Movement"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Chipko Movement",
+                        "covered": true,
+                        "reason": "The generated answer explicitly includes the Chipko Andolan (Chipko Movement)."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Save the Narmada Movement",
+                        "covered": true,
+                        "reason": "The generated answer explicitly includes the Narmada Bachao (Save the Narmada Movement)."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Silent Valley Movement",
+                        "covered": true,
+                        "reason": "The generated answer explicitly includes the Silent Valley Movement."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 3",
+                    "Source 5"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 11,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 11,
+                "claim_verifications": [
+                    {
+                        "claim": "Chipko Andolan (Chipko Movement) – Located in Uttarakhand",
+                        "citations": [
+                            "Source 3",
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 3 lists Chipko Andolan and Source 5 confirms the Chipko Movement is located in Uttarakhand."
+                    },
+                    {
+                        "claim": "Silent Valley Movement – A movement that took place in Kerala in 1978 to save the valley and its biodiversity from a proposed hydroelectric dam project",
+                        "citations": [
+                            "Source 3",
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 3 provides the year 1978, place Kerala, and the reason to save the silent valley and its rich biodiversity from a proposed hydroelectric dam project. Source 5 also references the Silent Valley Movement."
+                    },
+                    {
+                        "claim": "Tehri Dam (Save the Bhagirathi and Stop Tehri Dam) – Located in Uttarakhand",
+                        "citations": [
+                            "Source 3",
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 3 lists Tehri Dam and Source 5 confirms 'Save the Bhagirathi and Stop Tehri Dam' is located in Uttarakhand."
+                    },
+                    {
+                        "claim": "Narmada Bachao (Save the Narmada Movement / Sardar Sarovar Dam / Narmada Sagar Dam) – Located across Gujarat and Madhya Pradesh along the Narmada River",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists the Save the Narmada Movement across Gujarat and Madhya Pradesh along the Narmada River."
+                    },
+                    {
+                        "claim": "Movement Against Limestone Quarrying in Doon Valley",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists the Movement Against Limestone Quarrying in Doon Valley."
+                    },
+                    {
+                        "claim": "Rural Women's Advancement Society",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists the Rural Women's Advancement Society."
+                    },
+                    {
+                        "claim": "Movement by Youth and Tribal Groups Opposing Bauxite Mining in Gandhamardan Hills",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists the Movement by Youth and Tribal Groups Opposing Bauxite Mining in Gandhamardan Hills."
+                    },
+                    {
+                        "claim": "Movement by Tribal Groups Against Baliapal and Bhogarai Test Range",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists the Movement by Tribal Groups Against Baliapal and Bhogarai Test Range."
+                    },
+                    {
+                        "claim": "Gumti Dam",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists Gumti Dam."
+                    },
+                    {
+                        "claim": "Groups Opposing Kaiga Nuclear Power Plant",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists Groups Opposing Kaiga Nuclear Power Plant."
+                    },
+                    {
+                        "claim": "Appiko Movement",
+                        "citations": [
+                            "Source 5"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 lists the Appiko Movement."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 24.465,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ6",
+            "query": "What does the image showing toxic foam spilling onto a road illustrate?",
+            "question_type": "image_based",
+            "answerable": true,
+            "answer": "Based on the provided documents, the text notes that the image shows toxic foam overflowing onto a road from Varthur Lake in Bengaluru, India [Source 1]. \n\nAccording to the corresponding image description, the photograph illustrates an extreme environmental pollution event—specifically caused by industrial or sewage runoff—where a massive mound of thick, white toxic foam spills over and obstructs a public urban roadway, disrupting daily life and traffic [Source 2].",
+            "reference_answer": "The image illustrates visible environmental pollution involving toxic foam spilling onto a road.",
+            "expected_modalities": [
+                "image"
+            ],
+            "retrieval": {
+                "text_source_count": 1,
+                "image_source_count": 3,
+                "total_sources": 4,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 13,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_13_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 2",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 13,
+                        "image_id": "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                        "image_filename": "page_13_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 15,
+                        "image_id": "55249c2d-3eeb-4bf8-a10e-87d5d7fbcf13",
+                        "image_filename": "page_15_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 17,
+                        "image_id": "07152967-f4ea-4916-83d2-afc1adfad4d6",
+                        "image_filename": "page_17_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Toxic foam is visible",
+                    "The foam is spilling onto a road",
+                    "The image illustrates environmental pollution"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Toxic foam is visible",
+                        "covered": true,
+                        "reason": "The answer explicitly states that the image shows toxic foam overflowing onto a road."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "The foam is spilling onto a road",
+                        "covered": true,
+                        "reason": "The answer mentions that the toxic foam spills over and obstructs a public urban roadway."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "The image illustrates environmental pollution",
+                        "covered": true,
+                        "reason": "The answer explicitly describes the photograph as illustrating an extreme environmental pollution event."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1",
+                    "Source 2"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 2,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 2,
+                "claim_verifications": [
+                    {
+                        "claim": "The text notes that the image shows toxic foam overflowing onto a road from Varthur Lake in Bengaluru, India.",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 explicitly states: 'Toxic foam overflowing onto a road from Varthur Lake in Bengaluru, India'."
+                    },
+                    {
+                        "claim": "The photograph illustrates an extreme environmental pollution event—specifically caused by industrial or sewage runoff—where a massive mound of thick, white toxic foam spills over and obstructs a public urban roadway, disrupting daily life and traffic.",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2's description and query-specific visual analysis state that the photograph illustrates an extreme environmental pollution event caused by industrial or sewage runoff with a massive mound of thick, white toxic foam spilling over and obstructing a public urban roadway, disrupting normal traffic flow and daily life."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 23.197,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ7",
+            "query": "Explain environmental justice and compare the three environmental philosophies.",
+            "question_type": "multi_hop_multimodal",
+            "answerable": true,
+            "answer": "Based on the provided documents, here is an explanation of environmental justice and a comparison of the three environmental philosophies:\n\n### **Environmental Justice**\nEnvironmental justice is defined as the fair treatment and meaningful involvement of all people—regardless of race, color, national origin, or income—in the development, implementation, and enforcement of environmental laws, regulations, and policies [Source 6]. \n\nThe fundamental principles of environmental justice include:\n1. Avoiding, minimizing, or mitigating disproportionately high and adverse human health or environmental effects (including social and economic impacts) on minority and low-income populations [Source 2].\n2. Ensuring full and fair participation by all potentially affected communities in decision-making processes [Source 2].\n3. Preventing the denial, reduction, or significant delay in the receipt of benefits for minority and low-income populations [Source 2].\n\n---\n\n### **Comparison of the Three Environmental Philosophies**\nEnvironmental philosophies can be compared across their core definitions, primary focuses, and considerations:\n\n1. **Anthropocentrism (Human-Centered):**\n   * **Definition / Core View:** The view or belief that human beings are superior to all other organisms [Source 5, Source 8]. \n   * **Primary Focus:** Focuses exclusively on humans [Source 8].\n   * **Core Consideration:** Considers human beings to be the most important [Source 5, Source 8].\n\n2. **Biocentrism (Life-Centered):**\n   * **Definition / Core View:** Places greater importance on the living components of the environment [Source 5, Source 8].\n   * **Primary Focus:** Focuses on all living things [Source 8].\n   * **Core Consideration:** Considers biotic (living) factors to be important [Source 5, Source 8].\n\n3. **Ecocentrism (Ecosystem-Centered):**\n   * **Definition / Core View:** A perspective that places importance on the ecosystem as a whole [Source 5, Source 8].\n   * **Primary Focus:** Focuses on the ecosystem as a whole [Source 8].\n   * **Core Consideration:** Considers both biotic (living) and abiotic (non-living) factors as important [Source 5, Source 8].",
+            "reference_answer": "Environmental justice concerns fair treatment and meaningful involvement in environmental decision-making. Anthropocentrism focuses on humans, biocentrism on living organisms, and ecocentrism on the entire ecological system.",
+            "expected_modalities": [
+                "text",
+                "image"
+            ],
+            "retrieval": {
+                "text_source_count": 7,
+                "image_source_count": 3,
+                "total_sources": 10,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 2,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_2_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 23,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_23_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 1,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_1_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 6,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_6_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 4,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_4_chunk_0"
+                    },
+                    {
+                        "source": "Source 6",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 22,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_22_chunk_0"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "text",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 21,
+                        "chunk_id": "Environmentalism and environmental Justice.pdf_page_21_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 7,
+                        "image_id": "05c4ff6c-4d50-45e3-801f-0c9d9fa57672",
+                        "image_filename": "page_7_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 9",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 3,
+                        "image_id": "0d51977f-ad84-4d00-be5e-f71311d5092f",
+                        "image_filename": "page_3_image_1.png"
+                    },
+                    {
+                        "source": "Source 10",
+                        "source_type": "image",
+                        "document_name": "Environmentalism and environmental Justice.pdf",
+                        "page_number": 13,
+                        "image_id": "724aaca6-8550-4bcf-a7be-14e4418f377c",
+                        "image_filename": "page_13_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Explain fair treatment",
+                    "Explain meaningful involvement",
+                    "Anthropocentrism focuses on humans",
+                    "Biocentrism focuses on living organisms",
+                    "Ecocentrism focuses on the entire ecosystem"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Explain fair treatment",
+                        "covered": true,
+                        "reason": "The answer explains fair treatment by stating it involves avoiding, minimizing, or mitigating disproportionately high and adverse effects on minority and low-income populations."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Explain meaningful involvement",
+                        "covered": true,
+                        "reason": "The answer explains meaningful involvement by including the principle of ensuring full and fair participation by all potentially affected communities in decision-making processes."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Anthropocentrism focuses on humans",
+                        "covered": true,
+                        "reason": "The answer explicitly states that anthropocentrism focuses exclusively on humans."
+                    },
+                    {
+                        "point_number": 4,
+                        "required_point": "Biocentrism focuses on living organisms",
+                        "covered": true,
+                        "reason": "The answer explicitly states that biocentrism focuses on all living things."
+                    },
+                    {
+                        "point_number": 5,
+                        "required_point": "Ecocentrism focuses on the entire ecosystem",
+                        "covered": true,
+                        "reason": "The answer explicitly states that ecocentrism focuses on the ecosystem as a whole."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 2",
+                    "Source 5",
+                    "Source 6",
+                    "Source 8"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 11,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 11,
+                "claim_verifications": [
+                    {
+                        "claim": "Environmental justice is defined as the fair treatment and meaningful involvement of all people—regardless of race, color, national origin, or income—in the development, implementation, and enforcement of environmental laws, regulations, and policies",
+                        "citations": [
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 6 states: 'Environmental justice is the fair treatment and meaningful involvement of all people regardless of race, color, national origin, or income, with respect to the development, implementation, and enforcement of environmental laws, regulations, and policies.'"
+                    },
+                    {
+                        "claim": "Avoiding, minimizing, or mitigating disproportionately high and adverse human health or environmental effects (including social and economic impacts) on minority and low-income populations",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 lists the first principle as: 'To avoid, minimize, or mitigate disproportionately high and adverse human health or environmental effects, including social and economic effects, on minority populations and low-income populations.'"
+                    },
+                    {
+                        "claim": "Ensuring full and fair participation by all potentially affected communities in decision-making processes",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 lists the second principle as: 'To ensure the full and fair participation by all potentially affected communities in the decision-making process.'"
+                    },
+                    {
+                        "claim": "Preventing the denial, reduction, or significant delay in the receipt of benefits for minority and low-income populations",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 lists the third principle as: 'To prevent the denial of, reduction in, or significant delay in the receipt of benefits by minority populations and low-income populations.'"
+                    },
+                    {
+                        "claim": "Anthropocentrism Definition / Core View: The view or belief that human beings are superior to all other organisms",
+                        "citations": [
+                            "Source 5",
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 and Source 8 both state that anthropocentrism is 'the view or belief that human beings are superior to all other organisms'."
+                    },
+                    {
+                        "claim": "Anthropocentrism Primary Focus: Focuses exclusively on humans",
+                        "citations": [
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 8 states the primary focus for anthropocentrism is 'Focus on humans' (or focuses exclusively on humans as reflected in the matrix/analysis)."
+                    },
+                    {
+                        "claim": "Anthropocentrism Core Consideration: Considers human beings to be the most important",
+                        "citations": [
+                            "Source 5",
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 and Source 8 both state that 'anthropocentrism considers human beings the most important'."
+                    },
+                    {
+                        "claim": "Biocentrism Definition / Core View: Places greater importance on the living components of the environment",
+                        "citations": [
+                            "Source 5",
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 and Source 8 state that biocentrism 'places greater importance on living components of the environment'."
+                    },
+                    {
+                        "claim": "Biocentrism Primary Focus: Focuses on all living things",
+                        "citations": [
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 8 states the primary focus for biocentrism is 'Focus on all living things'."
+                    },
+                    {
+                        "claim": "Biocentrism Core Consideration: Considers biotic (living) factors to be important",
+                        "citations": [
+                            "Source 5",
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 and Source 8 state that 'biocentrism considers biotic factors important'."
+                    },
+                    {
+                        "claim": "Ecocentrism (Ecosystem-Centered): Definition / Core View: A perspective that places importance on the ecosystem as a whole. Primary Focus: Focuses on the ecosystem as a whole. Core Consideration: Considers both biotic (living) and abiotic (non-living) factors as important",
+                        "citations": [
+                            "Source 5",
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 5 and Source 8 state that ecocentrism is 'a perspective that places importance on the ecosystem as a whole' and that it 'considers both biotic and abiotic factors as important'."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 37.06,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ8",
+            "query": "What are the main components of a computer system?",
+            "question_type": "factual",
+            "answerable": true,
+            "answer": "Based on the provided documents, the key components of a computer system are:\n\n* **CPU (Central Processing Unit)** [Source 1, Source 2]\n* **Memory** [Source 1, Source 2]\n* **I/O (Input/Output)** [Source 1, Source 2]\n* **Buses** [Source 1, Source 2]\n\nAdditionally, text and image descriptions indicate that the organization of a computer system is defined by its internal registers, timing and control structure, and instruction set [Source 6].",
+            "reference_answer": "The main components of a computer system are the CPU, memory, input/output units, and buses.",
+            "expected_modalities": [
+                "text"
+            ],
+            "retrieval": {
+                "text_source_count": 5,
+                "image_source_count": 3,
+                "total_sources": 8,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 14,
+                        "chunk_id": "DSCA-PartA.pdf_page_14_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 3,
+                        "chunk_id": "DSCA-PartA.pdf_page_3_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 2,
+                        "chunk_id": "DSCA-PartA.pdf_page_2_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 5,
+                        "chunk_id": "DSCA-PartA.pdf_page_5_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 8,
+                        "chunk_id": "DSCA-PartA.pdf_page_8_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 6",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 15,
+                        "image_id": "3d36b1e3-ce46-41a3-ad46-3232a0a4bf57",
+                        "image_filename": "page_15_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 28,
+                        "image_id": "80511b89-9882-4dd2-a4ee-af2269e64e11",
+                        "image_filename": "page_28_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 17,
+                        "image_id": "504731b6-f183-4a99-9ce0-5a5815d1a7b0",
+                        "image_filename": "page_17_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "CPU",
+                    "Memory",
+                    "Input/output units",
+                    "Buses"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "CPU",
+                        "covered": true,
+                        "reason": "The answer explicitly identifies the CPU (Central Processing Unit) as a main component."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Memory",
+                        "covered": true,
+                        "reason": "The answer explicitly includes Memory as a key component of the computer system."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Input/output units",
+                        "covered": true,
+                        "reason": "The answer covers input/output units through the listed 'I/O (Input/Output)' component."
+                    },
+                    {
+                        "point_number": 4,
+                        "required_point": "Buses",
+                        "covered": true,
+                        "reason": "The answer explicitly lists 'Buses' as one of the main components."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1",
+                    "Source 2",
+                    "Source 6"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 5,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 5,
+                "claim_verifications": [
+                    {
+                        "claim": "CPU (Central Processing Unit)",
+                        "citations": [
+                            "Source 1",
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Both Source 1 and Source 2 list CPU as a key component of a computer system."
+                    },
+                    {
+                        "claim": "Memory",
+                        "citations": [
+                            "Source 1",
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Both Source 1 and Source 2 list memory as a key component of a computer system."
+                    },
+                    {
+                        "claim": "I/O (Input/Output)",
+                        "citations": [
+                            "Source 1",
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Both Source 1 and Source 2 list I/O as a key component of a computer system."
+                    },
+                    {
+                        "claim": "Buses",
+                        "citations": [
+                            "Source 1",
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Both Source 1 and Source 2 list buses as a key component of a computer system."
+                    },
+                    {
+                        "claim": "Additionally, text and image descriptions indicate that the organization of a computer system is defined by its internal registers, timing and control structure, and instruction set",
+                        "citations": [
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 6 explicitly states under the first bullet point that 'The organization of the computer is defined by its internal registers, the timing and control structure, and the set of instructions that it uses.'"
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 22.998,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ9",
+            "query": "What is the difference between computer architecture and computer organization?",
+            "question_type": "comparison",
+            "answerable": true,
+            "answer": "Based on the provided documents, the difference between computer architecture and computer organization is defined as follows:\n\n* **Computer Architecture:** Focuses on what the system does, serving as the logical design and the programmer's view (such as the instruction set) [Source 2, Source 4]. It is defined as the structure, behavior, and design of a computer system, focusing on aspects like performance, cost, power efficiency, and scalability [Source 3].\n* **Computer Organization:** Deals with the operational structure, implementation, and physical design of a computer system, focusing on how hardware components and functional units interact [Source 1, Source 4, Source 6]. This includes control signals, data paths, memory systems, internal registers, and timing/control structures [Source 1, Source 4, Source 8]. \n\nUnderstanding both architecture and organization is essential for system design [Source 2].",
+            "reference_answer": "Computer architecture describes the logical design and programmer's view of a computer, while computer organization describes its physical implementation and how hardware components interact.",
+            "expected_modalities": [
+                "text"
+            ],
+            "retrieval": {
+                "text_source_count": 6,
+                "image_source_count": 3,
+                "total_sources": 9,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 5,
+                        "chunk_id": "DSCA-PartA.pdf_page_5_chunk_0"
+                    },
+                    {
+                        "source": "Source 2",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 14,
+                        "chunk_id": "DSCA-PartA.pdf_page_14_chunk_0"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 3,
+                        "chunk_id": "DSCA-PartA.pdf_page_3_chunk_0"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 6,
+                        "chunk_id": "DSCA-PartA.pdf_page_6_chunk_0"
+                    },
+                    {
+                        "source": "Source 5",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 15,
+                        "chunk_id": "DSCA-PartA.pdf_page_15_chunk_0"
+                    },
+                    {
+                        "source": "Source 6",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 2,
+                        "chunk_id": "DSCA-PartA.pdf_page_2_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 7",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 17,
+                        "image_id": "504731b6-f183-4a99-9ce0-5a5815d1a7b0",
+                        "image_filename": "page_17_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 8",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 15,
+                        "image_id": "3d36b1e3-ce46-41a3-ad46-3232a0a4bf57",
+                        "image_filename": "page_15_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 9",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 18,
+                        "image_id": "379f4774-0ce5-429a-a948-44e521d68754",
+                        "image_filename": "page_18_image_1.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Architecture describes logical design",
+                    "Architecture represents the programmer's view",
+                    "Organization describes physical implementation",
+                    "Organization explains hardware interaction"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Architecture describes logical design",
+                        "covered": true,
+                        "reason": "The answer states that computer architecture serves as the 'logical design'."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Architecture represents the programmer's view",
+                        "covered": true,
+                        "reason": "The answer explicitly mentions that computer architecture is the 'programmer's view'."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Organization describes physical implementation",
+                        "covered": true,
+                        "reason": "The answer states that computer organization deals with the 'physical design' and implementation."
+                    },
+                    {
+                        "point_number": 4,
+                        "required_point": "Organization explains hardware interaction",
+                        "covered": true,
+                        "reason": "The answer states that computer organization focuses on 'how hardware components and functional units interact'."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1",
+                    "Source 2",
+                    "Source 3",
+                    "Source 4",
+                    "Source 6",
+                    "Source 8"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 5,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 5,
+                "claim_verifications": [
+                    {
+                        "claim": "Computer Architecture: Focuses on what the system does, serving as the logical design and the programmer's view (such as the instruction set)",
+                        "citations": [
+                            "Source 2",
+                            "Source 4"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 states 'Architecture defines what the system does', and Source 4 states 'Architecture: Logical design, programmer’s view (e.g., instruction set)'."
+                    },
+                    {
+                        "claim": "It is defined as the structure, behavior, and design of a computer system, focusing on aspects like performance, cost, power efficiency, and scalability",
+                        "citations": [
+                            "Source 3"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 3 defines Computer Architecture as the 'Structure, behavior, and design of a computer system' with a focus on 'Performance, cost, power efficiency, and scalability'."
+                    },
+                    {
+                        "claim": "Computer Organization: Deals with the operational structure, implementation, and physical design of a computer system, focusing on how hardware components and functional units interact",
+                        "citations": [
+                            "Source 1",
+                            "Source 4",
+                            "Source 6"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 states it deals with 'operational structure and implementation' and 'how hardware components interact'. Source 4 states it is the 'Physical design, hardware implementation'. Source 6 mentions exploring 'functional units and interconnections'."
+                    },
+                    {
+                        "claim": "This includes control signals, data paths, memory systems, internal registers, and timing/control structures",
+                        "citations": [
+                            "Source 1",
+                            "Source 4",
+                            "Source 8"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 lists control signals and data paths. Source 4 lists control signals and memory systems. Source 8 mentions internal registers and timing/control structures."
+                    },
+                    {
+                        "claim": "Understanding both architecture and organization is essential for system design",
+                        "citations": [
+                            "Source 2"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 2 explicitly states 'Understanding both is essential for system design'."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 26.509,
+            "http_status": 200
+        },
+        {
+            "query_id": "AEQ10",
+            "query": "What are the steps involved in an instruction cycle?",
+            "question_type": "factual",
+            "answerable": true,
+            "answer": "Based on the provided document, the steps involved in an instruction cycle are:\n\n1. **Fetch** – Retrieve instruction from memory [Source 1].\n2. **Decode** – Interpret the instruction [Source 1].\n3. **Execute** – Perform the operation [Source 1].\n4. **Store** – Write the result back [Source 1].",
+            "reference_answer": "The instruction cycle consists of Fetch, Decode, Execute, and Store.",
+            "expected_modalities": [
+                "text"
+            ],
+            "retrieval": {
+                "text_source_count": 1,
+                "image_source_count": 3,
+                "total_sources": 4,
+                "text_sources": [
+                    {
+                        "source": "Source 1",
+                        "source_type": "text",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 12,
+                        "chunk_id": "DSCA-PartA.pdf_page_12_chunk_0"
+                    }
+                ],
+                "image_sources": [
+                    {
+                        "source": "Source 2",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 15,
+                        "image_id": "3d36b1e3-ce46-41a3-ad46-3232a0a4bf57",
+                        "image_filename": "page_15_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 3",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 30,
+                        "image_id": "93ab5366-060b-4959-b00e-f1932ca6d051",
+                        "image_filename": "page_30_image_1.jpeg"
+                    },
+                    {
+                        "source": "Source 4",
+                        "source_type": "image",
+                        "document_name": "DSCA-PartA.pdf",
+                        "page_number": 15,
+                        "image_id": "2742ea79-dabc-4706-a419-a8594ff8f0bb",
+                        "image_filename": "page_15_image_2.jpeg"
+                    }
+                ]
+            },
+            "required_point_evaluation": {
+                "coverage": 1.0,
+                "covered_points": [
+                    "Fetch",
+                    "Decode",
+                    "Execute",
+                    "Store"
+                ],
+                "missing_points": [],
+                "evaluations": [
+                    {
+                        "point_number": 1,
+                        "required_point": "Fetch",
+                        "covered": true,
+                        "reason": "The answer includes the 'Fetch' step as retrieving the instruction from memory."
+                    },
+                    {
+                        "point_number": 2,
+                        "required_point": "Decode",
+                        "covered": true,
+                        "reason": "The answer includes the 'Decode' step as interpreting the instruction."
+                    },
+                    {
+                        "point_number": 3,
+                        "required_point": "Execute",
+                        "covered": true,
+                        "reason": "The answer includes the 'Execute' step as performing the operation."
+                    },
+                    {
+                        "point_number": 4,
+                        "required_point": "Store",
+                        "covered": true,
+                        "reason": "The answer includes the 'Store' step as writing the result back."
+                    }
+                ],
+                "provider": "gemini"
+            },
+            "semantic_evaluation_provider": "gemini",
+            "citation_validation": {
+                "valid": true,
+                "valid_citations": [
+                    "Source 1"
+                ],
+                "invalid_citations": []
+            },
+            "citation_grounding": {
+                "overall_status": "supported",
+                "citation_coverage": 1.0,
+                "citation_support_accuracy": 1.0,
+                "supported_claims": 4,
+                "partially_supported_claims": 0,
+                "unsupported_claims": 0,
+                "total_claims": 4,
+                "claim_verifications": [
+                    {
+                        "claim": "Fetch – Retrieve instruction from memory",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 text explicitly lists '1. Fetch – Retrieve instruction from memory'."
+                    },
+                    {
+                        "claim": "Decode – Interpret the instruction",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 text explicitly lists '2. Decode – Interpret the instruction'."
+                    },
+                    {
+                        "claim": "Execute – Perform the operation",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 text explicitly lists '3. Execute – Perform the operation'."
+                    },
+                    {
+                        "claim": "Store – Write the result back",
+                        "citations": [
+                            "Source 1"
+                        ],
+                        "status": "supported",
+                        "reason": "Source 1 text explicitly lists '4. Store – Write the result back'."
+                    }
+                ]
+            },
+            "llm_provider": "gemini",
+            "latency_seconds": 21.626,
+            "http_status": 200
+        }
+    ]
+}

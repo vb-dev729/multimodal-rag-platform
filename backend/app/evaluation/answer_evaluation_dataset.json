@@ -1,0 +1,147 @@
+[
+    {
+        "query_id": "AEQ1",
+        "query": "What is environmental justice?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "factual",
+        "reference_answer": "Environmental justice refers to the fair treatment and meaningful involvement of all people in the development, implementation, and enforcement of environmental laws, regulations, and policies.",
+        "required_points": [
+            "Fair treatment of all people",
+            "Meaningful involvement of all people",
+            "Involvement in environmental decision-making"
+        ],
+        "expected_modalities": ["text"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ2",
+        "query": "What are the fundamental principles of environmental justice?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "factual",
+        "reference_answer": "The principles include avoiding disproportionately high adverse environmental and health effects on minority and low-income populations, ensuring fair participation in decision-making, and preventing the denial or reduction of environmental benefits.",
+        "required_points": [
+            "Avoid disproportionately high adverse effects",
+            "Ensure fair participation in decision-making",
+            "Prevent denial or reduction of environmental benefits"
+        ],
+        "expected_modalities": ["text"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ3",
+        "query": "Explain anthropocentrism, biocentrism and ecocentrism.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "multi_concept",
+        "reference_answer": "Anthropocentrism places human beings at the centre of moral consideration. Biocentrism considers all living organisms morally significant. Ecocentrism considers the entire ecological system, including living and non-living components.",
+        "required_points": [
+            "Anthropocentrism focuses on human beings",
+            "Biocentrism focuses on living organisms",
+            "Ecocentrism focuses on the entire ecological system"
+        ],
+        "expected_modalities": ["text", "image"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ4",
+        "query": "What is the difference between biocentrism and ecocentrism?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "comparison",
+        "reference_answer": "Biocentrism gives moral importance to living organisms, whereas ecocentrism considers the entire ecosystem, including both living and non-living components.",
+        "required_points": [
+            "Biocentrism considers living organisms",
+            "Ecocentrism considers the entire ecosystem",
+            "Ecocentrism includes non-living components"
+        ],
+        "expected_modalities": ["text"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ5",
+        "query": "What environmental movements in India are shown in the document?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "image_based",
+        "reference_answer": "The document's map identifies environmental movements including the Chipko Movement, Save the Narmada Movement and Silent Valley Movement.",
+        "required_points": [
+            "Chipko Movement",
+            "Save the Narmada Movement",
+            "Silent Valley Movement"
+        ],
+        "expected_modalities": ["image"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ6",
+        "query": "What does the image showing toxic foam spilling onto a road illustrate?",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "image_based",
+        "reference_answer": "The image illustrates visible environmental pollution involving toxic foam spilling onto a road.",
+        "required_points": [
+            "Toxic foam is visible",
+            "The foam is spilling onto a road",
+            "The image illustrates environmental pollution"
+        ],
+        "expected_modalities": ["image"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ7",
+        "query": "Explain environmental justice and compare the three environmental philosophies.",
+        "document_id": "7bfde3e2-334e-4b8d-ab8f-4f460eb43bb2",
+        "question_type": "multi_hop_multimodal",
+        "reference_answer": "Environmental justice concerns fair treatment and meaningful involvement in environmental decision-making. Anthropocentrism focuses on humans, biocentrism on living organisms, and ecocentrism on the entire ecological system.",
+        "required_points": [
+            "Explain fair treatment",
+            "Explain meaningful involvement",
+            "Anthropocentrism focuses on humans",
+            "Biocentrism focuses on living organisms",
+            "Ecocentrism focuses on the entire ecosystem"
+        ],
+        "expected_modalities": ["text", "image"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ8",
+        "query": "What are the main components of a computer system?",
+        "document_id": "56d769d5-b604-4c47-807c-71c2beea698b",
+        "question_type": "factual",
+        "reference_answer": "The main components of a computer system are the CPU, memory, input/output units, and buses.",
+        "required_points": [
+            "CPU",
+            "Memory",
+            "Input/output units",
+            "Buses"
+        ],
+        "expected_modalities": ["text"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ9",
+        "query": "What is the difference between computer architecture and computer organization?",
+        "document_id": "56d769d5-b604-4c47-807c-71c2beea698b",
+        "question_type": "comparison",
+        "reference_answer": "Computer architecture describes the logical design and programmer's view of a computer, while computer organization describes its physical implementation and how hardware components interact.",
+        "required_points": [
+            "Architecture describes logical design",
+            "Architecture represents the programmer's view",
+            "Organization describes physical implementation",
+            "Organization explains hardware interaction"
+        ],
+        "expected_modalities": ["text"],
+        "answerable": true
+    },
+    {
+        "query_id": "AEQ10",
+        "query": "What are the steps involved in an instruction cycle?",
+        "document_id": "56d769d5-b604-4c47-807c-71c2beea698b",
+        "question_type": "factual",
+        "reference_answer": "The instruction cycle consists of Fetch, Decode, Execute, and Store.",
+        "required_points": [
+            "Fetch",
+            "Decode",
+            "Execute",
+            "Store"
+        ],
+        "expected_modalities": ["text"],
+        "answerable": true
+    }
+]

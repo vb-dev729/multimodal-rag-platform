@@ -23,6 +23,9 @@ from backend.app.services.llm_service import LLMService
 from backend.app.services.rag_chain import RAGAnswerChain
 from backend.app.services.relevance_checker import RelevanceChecker
 from backend.app.services.citation_validator import CitationValidator
+from backend.app.services.citation_grounding_checker import (
+    CitationGroundingChecker
+)
 
 from backend.app.services.conversation_service import ConversationService
 from backend.app.services.memory_service import MemoryService
@@ -52,29 +55,19 @@ MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 # INITIALIZE SERVICES
 # ==================================================
 
-# Text embedding and retrieval
 embedding_service = EmbeddingService()
 
 semantic_search = SemanticSearch()
 hybrid_search = HybridSearch()
 reranker = Reranker()
 
-# Image retrieval
 image_search = ImageSearch()
-
-# Image ingestion
 image_ingestion_service = ImageIngestionService()
-
-# Direct image understanding
 vision_service = VisionService()
 
-# Document management
 document_service = DocumentService()
-
-# Context building
 context_builder = ContextBuilder()
 
-# LLM and LangChain
 prompt_builder = PromptBuilder()
 llm_service = LLMService()
 
@@ -83,24 +76,24 @@ rag_answer_chain = RAGAnswerChain(
     llm_service=llm_service
 )
 
-# Relevance and citation validation
 relevance_checker = RelevanceChecker(
     min_score=-5.0
 )
 
 citation_validator = CitationValidator()
 
-# Conversation memory
+citation_grounding_checker = CitationGroundingChecker(
+    llm_service=llm_service
+)
+
 conversation_service = ConversationService()
 memory_service = MemoryService()
 query_rewriter = QueryRewriter()
 
-# Query decomposition
 query_decomposer = QueryDecomposer(
     max_subqueries=3
 )
 
-# Multi-query retrieval and RRF
 multi_query_retrieval = MultiQueryRetrieval(
     rrf_k=60
 )
@@ -111,33 +104,25 @@ multi_query_retrieval = MultiQueryRetrieval(
 # ==================================================
 
 class SearchRequest(BaseModel):
-
     query: str = Field(min_length=1)
     top_k: int = Field(default=3, gt=0)
-
-    # Optional document-specific filtering
     document_id: UUID | None = None
 
 
 class RerankSearchRequest(BaseModel):
-
     query: str = Field(min_length=1)
     top_k: int = Field(default=3, gt=0)
     candidate_k: int = Field(default=20, gt=0)
-
-    # Optional document-specific filtering
     document_id: UUID | None = None
 
 
 class ImageSearchRequest(BaseModel):
-
     query: str = Field(min_length=1)
     top_k: int = Field(default=5, gt=0)
     document_id: UUID | None = None
 
 
 class AskRequest(BaseModel):
-
     query: str = Field(min_length=1)
 
     # Text retrieval
@@ -147,7 +132,7 @@ class AskRequest(BaseModel):
     # Image retrieval
     image_top_k: int = Field(default=3, gt=0)
 
-    # Document-specific retrieval
+    # Optional document filtering
     document_id: UUID | None = None
 
     # Conversation memory
@@ -160,7 +145,6 @@ class AskRequest(BaseModel):
 
 @app.get("/")
 def home():
-
     return {
         "message": "Welcome to Multimodal RAG Platform",
         "status": "Backend is running"
@@ -173,7 +157,6 @@ def home():
 
 @app.get("/health")
 def health_check():
-
     return {
         "status": "healthy"
     }
@@ -193,7 +176,6 @@ async def extract_document(file: UploadFile = File(...)):
         )
 
     try:
-
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
 
         if len(pdf_bytes) > MAX_FILE_SIZE:
@@ -213,7 +195,6 @@ async def extract_document(file: UploadFile = File(...)):
         raise
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -237,7 +218,6 @@ async def embed_document(file: UploadFile = File(...)):
         )
 
     try:
-
         # STEP 1: Read PDF
 
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
@@ -271,15 +251,13 @@ async def embed_document(file: UploadFile = File(...)):
 
         document_id = storage_result["document_id"]
 
-        # STEP 5: Extract images from PDF
+        # STEP 5: Extract images
 
         extracted_images = []
-
         image_ingestion_result = None
         image_ingestion_error = None
 
         try:
-
             extracted_images = extract_images_from_pdf(
                 pdf_bytes=pdf_bytes,
                 filename=file.filename
@@ -290,11 +268,9 @@ async def embed_document(file: UploadFile = File(...)):
                 len(extracted_images)
             )
 
-            # STEP 6: Generate captions, embeddings
-            # and store images.
+            # STEP 6: Caption, embed and store images
 
             if extracted_images:
-
                 image_ingestion_result = (
                     image_ingestion_service.process_images(
                         document_id=document_id,
@@ -303,7 +279,6 @@ async def embed_document(file: UploadFile = File(...)):
                 )
 
             else:
-
                 image_ingestion_result = {
                     "document_id": document_id,
                     "total_images": 0,
@@ -311,7 +286,6 @@ async def embed_document(file: UploadFile = File(...)):
                 }
 
         except Exception as error:
-
             logger.exception(
                 "Image ingestion failed for document %s",
                 document_id
@@ -325,16 +299,12 @@ async def embed_document(file: UploadFile = File(...)):
             else 0
         )
 
-        # STEP 7: Return combined ingestion result
+        # STEP 7: Return result
 
         return {
-
             "filename": document["filename"],
-
             "document_id": document_id,
-
             "total_pages": document["total_pages"],
-
             "total_chunks": len(embedded_chunks),
 
             "embedding_dimension": (
@@ -343,13 +313,10 @@ async def embed_document(file: UploadFile = File(...)):
             ),
 
             "total_images_extracted": len(extracted_images),
-
             "total_images_stored": images_stored,
 
             "database_storage": storage_result,
-
             "image_ingestion": image_ingestion_result,
-
             "image_ingestion_error": image_ingestion_error,
 
             "status": (
@@ -363,7 +330,6 @@ async def embed_document(file: UploadFile = File(...)):
         raise
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -381,7 +347,6 @@ async def embed_document(file: UploadFile = File(...)):
 def semantic_search_endpoint(request: SearchRequest):
 
     try:
-
         results = semantic_search.search(
             query=request.query,
             top_k=request.top_k,
@@ -394,19 +359,16 @@ def semantic_search_endpoint(request: SearchRequest):
 
         return {
             "query": request.query,
-
             "document_id": (
                 str(request.document_id)
                 if request.document_id is not None
                 else None
             ),
-
             "total_results": len(results),
             "results": results
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -421,7 +383,6 @@ def semantic_search_endpoint(request: SearchRequest):
 def hybrid_search_endpoint(request: SearchRequest):
 
     try:
-
         results = hybrid_search.search(
             query=request.query,
             top_k=request.top_k,
@@ -434,19 +395,16 @@ def hybrid_search_endpoint(request: SearchRequest):
 
         return {
             "query": request.query,
-
             "document_id": (
                 str(request.document_id)
                 if request.document_id is not None
                 else None
             ),
-
             "total_results": len(results),
             "results": results
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -461,14 +419,12 @@ def hybrid_search_endpoint(request: SearchRequest):
 def search_reranked(request: RerankSearchRequest):
 
     if request.top_k > request.candidate_k:
-
         raise HTTPException(
             status_code=400,
             detail="top_k cannot exceed candidate_k."
         )
 
     try:
-
         # STEP 1: Retrieve candidates
 
         candidates = hybrid_search.search(
@@ -491,20 +447,17 @@ def search_reranked(request: RerankSearchRequest):
 
         return {
             "query": request.query,
-
             "document_id": (
                 str(request.document_id)
                 if request.document_id is not None
                 else None
             ),
-
             "total_candidates": len(candidates),
             "total_results": len(results),
             "results": results
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -519,7 +472,6 @@ def search_reranked(request: RerankSearchRequest):
 def image_search_endpoint(request: ImageSearchRequest):
 
     try:
-
         results = image_search.search_images(
             query=request.query,
             top_k=request.top_k,
@@ -537,7 +489,6 @@ def image_search_endpoint(request: ImageSearchRequest):
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -546,20 +497,6 @@ def image_search_endpoint(request: ImageSearchRequest):
 
 # ==================================================
 # MULTIMODAL RAG QUESTION ANSWERING
-#
-# 1. Conversation Memory
-# 2. Query Rewriting
-# 3. Query Decomposition
-# 4. Multi-Query Hybrid Retrieval
-# 5. Cross-Encoder Reranking
-# 6. Reciprocal Rank Fusion
-# 7. Image Semantic Retrieval
-# 8. Gemini Vision Analysis
-# 9. Multimodal Context Building
-# 10. LangChain LCEL
-# 11. Gemini / Groq Answer Generation
-# 12. Citation Validation
-# 13. Document-Specific Retrieval
 # ==================================================
 
 @app.post("/ask")
@@ -570,33 +507,27 @@ def ask_question(request: AskRequest):
     # ==========================================
 
     if not request.query.strip():
-
         raise HTTPException(
             status_code=400,
             detail="Query cannot be empty."
         )
 
     if request.top_k > request.candidate_k:
-
         raise HTTPException(
             status_code=400,
             detail="top_k cannot exceed candidate_k."
         )
 
     try:
-
         # ==========================================
         # STEP 1: CREATE OR RETRIEVE CONVERSATION
         # ==========================================
 
         if request.conversation_id is None:
-
             conversation = conversation_service.create_conversation()
-
             conversation_id = conversation["id"]
 
         else:
-
             conversation_id = request.conversation_id
 
             conversation = conversation_service.get_conversation(
@@ -604,7 +535,6 @@ def ask_question(request: AskRequest):
             )
 
             if not conversation:
-
                 raise HTTPException(
                     status_code=404,
                     detail="Conversation not found."
@@ -637,15 +567,8 @@ def ask_question(request: AskRequest):
             conversation_history=history
         )
 
-        logger.info(
-            "Original query: %s",
-            request.query
-        )
-
-        logger.info(
-            "Rewritten query: %s",
-            rewritten_query
-        )
+        logger.info("Original query: %s", request.query)
+        logger.info("Rewritten query: %s", rewritten_query)
 
         logger.info(
             "Document filter: %s",
@@ -678,8 +601,6 @@ def ask_question(request: AskRequest):
                 index,
                 subquery
             )
-
-            # Retrieve candidates for this subquery.
 
             candidates = hybrid_search.search(
                 query=subquery,
@@ -714,10 +635,8 @@ def ask_question(request: AskRequest):
             # STEP 8: RELEVANCE FILTERING
             # ======================================
 
-            relevant_results = (
-                relevance_checker.filter_relevant(
-                    reranked_results
-                )
+            relevant_results = relevance_checker.filter_relevant(
+                reranked_results
             )
 
             logger.info(
@@ -727,19 +646,14 @@ def ask_question(request: AskRequest):
             )
 
             if relevant_results:
-
-                ranked_results.append(
-                    relevant_results
-                )
+                ranked_results.append(relevant_results)
 
         # ==========================================
         # STEP 9: MERGE RESULTS USING RRF
         # ==========================================
 
-        merged_results = (
-            multi_query_retrieval.merge_ranked_results(
-                ranked_results
-            )
+        merged_results = multi_query_retrieval.merge_ranked_results(
+            ranked_results
         )
 
         relevant_text_results = merged_results
@@ -819,13 +733,9 @@ def ask_question(request: AskRequest):
             )
 
             return {
-
                 "query": request.query,
-
                 "rewritten_query": rewritten_query,
-
                 "subqueries": subqueries,
-
                 "conversation_id": str(conversation_id),
 
                 "document_id": (
@@ -835,11 +745,9 @@ def ask_question(request: AskRequest):
                 ),
 
                 "answer": answer,
-
                 "llm_provider": None,
 
                 "total_sources": 0,
-
                 "text_source_count": 0,
                 "image_source_count": 0,
 
@@ -854,6 +762,15 @@ def ask_question(request: AskRequest):
                     "valid": True,
                     "valid_citations": [],
                     "invalid_citations": []
+                },
+
+                "citation_grounding": {
+                    "overall_status": "not_applicable",
+                    "total_claims": 0,
+                    "supported_claims": 0,
+                    "partially_supported_claims": 0,
+                    "unsupported_claims": 0,
+                    "claim_verifications": []
                 }
             }
 
@@ -861,11 +778,9 @@ def ask_question(request: AskRequest):
         # STEP 13: BUILD MULTIMODAL CONTEXT
         # ==========================================
 
-        context, sources = (
-            context_builder.build_multimodal_context(
-                text_documents=relevant_text_results,
-                image_documents=image_results
-            )
+        context, sources = context_builder.build_multimodal_context(
+            text_documents=relevant_text_results,
+            image_documents=image_results
         )
 
         logger.info(
@@ -891,6 +806,13 @@ def ask_question(request: AskRequest):
             history=conversation_history
         )
 
+        # IMPORTANT:
+        # Capture the provider immediately after answer generation.
+        # Grounding verification may subsequently use the same
+        # LLMService and change its last_provider attribute.
+
+        answer_provider = llm_service.last_provider
+
         # ==========================================
         # STEP 16: SEPARATE TEXT AND IMAGE SOURCES
         # ==========================================
@@ -908,7 +830,7 @@ def ask_question(request: AskRequest):
         ]
 
         # ==========================================
-        # STEP 17: CITATION VALIDATION
+        # STEP 17: STRUCTURAL CITATION VALIDATION
         # ==========================================
 
         citation_result = citation_validator.validate(
@@ -916,8 +838,43 @@ def ask_question(request: AskRequest):
             sources=sources
         )
 
+        logger.info(
+            "Citation validation: %s",
+            citation_result
+        )
+
         # ==========================================
-        # STEP 18: SAVE ASSISTANT RESPONSE
+        # STEP 18: CITATION GROUNDING VERIFICATION
+        # ==========================================
+
+        try:
+
+            grounding_result = citation_grounding_checker.verify(
+                answer=answer,
+                context=context
+            )
+
+            logger.info(
+                "Citation grounding status: %s",
+                grounding_result.get("overall_status")
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Citation grounding verification failed"
+            )
+
+            grounding_result = {
+                "overall_status": "verification_failed",
+                "error": (
+                    "Citation grounding verification "
+                    "could not be completed."
+                )
+            }
+
+        # ==========================================
+        # STEP 19: SAVE ASSISTANT RESPONSE
         # ==========================================
 
         conversation_service.save_message(
@@ -928,15 +885,12 @@ def ask_question(request: AskRequest):
         )
 
         # ==========================================
-        # STEP 19: RETURN FINAL RESPONSE
+        # STEP 20: RETURN FINAL RESPONSE
         # ==========================================
 
         return {
-
             "query": request.query,
-
             "rewritten_query": rewritten_query,
-
             "subqueries": subqueries,
 
             "conversation_id": str(conversation_id),
@@ -949,7 +903,9 @@ def ask_question(request: AskRequest):
 
             "answer": answer,
 
-            "llm_provider": llm_service.last_provider,
+            # Provider that generated the answer,
+            # not the provider used by the grounding checker.
+            "llm_provider": answer_provider,
 
             "total_sources": len(sources),
 
@@ -963,7 +919,8 @@ def ask_question(request: AskRequest):
             "image_sources": image_sources,
             "sources": sources,
 
-            "citation_validation": citation_result
+            "citation_validation": citation_result,
+            "citation_grounding": grounding_result
         }
 
     # ==========================================
@@ -974,7 +931,6 @@ def ask_question(request: AskRequest):
         raise
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -1008,7 +964,6 @@ def ask_question(request: AskRequest):
 def get_all_documents():
 
     try:
-
         documents = document_service.get_all_documents()
 
         return {
@@ -1036,13 +991,11 @@ def get_all_documents():
 def get_document(document_id: UUID):
 
     try:
-
         document = document_service.get_document(
             document_id=document_id
         )
 
         if not document:
-
             raise HTTPException(
                 status_code=404,
                 detail="Document not found."
@@ -1073,13 +1026,11 @@ def get_document(document_id: UUID):
 def delete_document(document_id: UUID):
 
     try:
-
         result = document_service.delete_document(
             document_id=document_id
         )
 
         if not result:
-
             raise HTTPException(
                 status_code=404,
                 detail="Document not found."
