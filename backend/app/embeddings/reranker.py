@@ -1,14 +1,40 @@
 from typing import List, Dict
 from sentence_transformers import CrossEncoder
+import os
+import threading
 
 
 class Reranker:
 
     def __init__(self):
 
-        self.model = CrossEncoder(
-            "cross-encoder/ms-marco-MiniLM-L-6-v2"
-        )
+        # Model will be loaded only when reranking is requested.
+        self._model = None
+
+        # Prevent multiple simultaneous model initializations.
+        self._model_lock = threading.Lock()
+
+    def _get_model(self):
+
+        if self._model is None:
+
+            with self._model_lock:
+
+                if self._model is None:
+
+                    device = os.getenv("RERANKER_DEVICE")
+
+                    if device:
+                        self._model = CrossEncoder(
+                            "cross-encoder/ms-marco-MiniLM-L-6-v2",
+                            device=device
+                        )
+                    else:
+                        self._model = CrossEncoder(
+                            "cross-encoder/ms-marco-MiniLM-L-6-v2"
+                        )
+
+        return self._model
 
     def rerank(
         self,
@@ -32,8 +58,10 @@ class Reranker:
             for document in documents
         ]
 
-        # Generate relevance scores
-        scores = self.model.predict(
+        # Load model only when required and generate scores.
+        model = self._get_model()
+
+        scores = model.predict(
             pairs,
             batch_size=16,
             show_progress_bar=False

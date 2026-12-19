@@ -3,14 +3,14 @@ from uuid import UUID
 
 from backend.app.database import user_session
 from backend.app.models import Document, DocumentImage
-from backend.app.embeddings.embedding_model import EmbeddingModel
+from backend.app.embeddings.embedding_model import get_embedding_model
 
 
 class ImageSearch:
 
     def __init__(self):
 
-        self.embedding_model = EmbeddingModel()
+        self.embedding_model = get_embedding_model()
 
     def search_images(
         self,

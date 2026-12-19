@@ -50,3 +50,6 @@ backend/storage/extracted_images/
 .env.*
 !.env.example
 
+# Frontend generated files
+node_modules/
+dist/

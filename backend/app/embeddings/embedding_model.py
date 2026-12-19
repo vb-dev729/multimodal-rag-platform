@@ -1,6 +1,7 @@
 from sentence_transformers import SentenceTransformer
 from typing import List
-import numpy as np
+from functools import lru_cache
+import os
 
 
 class EmbeddingModel:
@@ -12,17 +13,23 @@ class EmbeddingModel:
 
         self.model_name = model_name
 
-        self.model = SentenceTransformer(model_name)
+        # Use the configured device, or let SentenceTransformer
+        # automatically select one.
+        device = os.getenv("EMBEDDING_DEVICE")
+
+        if device:
+            self.model = SentenceTransformer(
+                model_name,
+                device=device
+            )
+        else:
+            self.model = SentenceTransformer(model_name)
 
         self.embedding_dimension = (
             self.model.get_embedding_dimension()
         )
 
     def generate_embedding(self, text: str) -> List[float]:
-
-        """
-        Convert a single text into an embedding vector.
-        """
 
         if not text or not text.strip():
             raise ValueError("Input text cannot be empty.")
@@ -39,10 +46,6 @@ class EmbeddingModel:
         self,
         texts: List[str]
     ) -> List[List[float]]:
-
-        """
-        Convert multiple texts into embedding vectors.
-        """
 
         if not texts:
             return []
@@ -62,5 +65,16 @@ class EmbeddingModel:
         return embeddings.tolist()
 
     def get_embedding_dimension(self):
-
         return self.embedding_dimension
+
+
+@lru_cache(maxsize=1)
+def get_embedding_model():
+
+    """
+    Return one shared EmbeddingModel instance.
+
+    All services reuse the same SentenceTransformer model.
+    """
+
+    return EmbeddingModel()

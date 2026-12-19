@@ -1,7 +1,18 @@
+import os
+from uuid import UUID
+
 from backend.app.embeddings.image_search import ImageSearch
 
 
+def get_test_user_id() -> str:
+    test_user_id = os.getenv("TEST_USER_ID")
+    if not test_user_id or not test_user_id.strip():
+        raise ValueError("TEST_USER_ID environment variable is required.")
+    return str(UUID(test_user_id.strip()))
+
+
 def main():
+    user_id = get_test_user_id()
 
     print("\n========== IMAGE SEMANTIC SEARCH ==========")
 
@@ -12,7 +23,8 @@ def main():
     results = image_search.search_images(
         query=query,
         top_k=5,
-        document_id="56d769d5-b604-4c47-807c-71c2beea698b"
+        document_id="56d769d5-b604-4c47-807c-71c2beea698b",
+        user_id=user_id
     )
 
     print("\nQuery:", query)

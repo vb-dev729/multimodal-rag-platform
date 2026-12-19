@@ -1,12 +1,12 @@
 from typing import List, Dict
 
-from backend.app.embeddings.embedding_model import EmbeddingModel
+from backend.app.embeddings.embedding_model import get_embedding_model
 
 
 class ImageEmbeddingService:
 
     def __init__(self):
-        self.embedding_model = EmbeddingModel()
+        self.embedding_model = get_embedding_model()
 
     def embed_image_descriptions(
         self,
