@@ -38,3 +38,6 @@ Thumbs.db
 # Temporary files
 temp/
 tmp/
+
+# Local SQL execution files containing generated passwords
+*.local.sql

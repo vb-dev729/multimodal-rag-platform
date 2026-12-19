@@ -1,65 +1,99 @@
+import json
+from uuid import UUID
+
 from sqlalchemy import text
-from backend.app.database import engine
+
+from backend.app.database import user_connection
 
 
 class ConversationService:
 
-    def create_conversation(self, title="New Conversation"):
+    def create_conversation(
+        self,
+        user_id,
+        title="New Conversation"
+    ):
 
         query = text("""
-            INSERT INTO conversations (title)
-            VALUES (:title)
-            RETURNING id, title, created_at, updated_at
+            INSERT INTO conversations (
+                title,
+                user_id
+            )
+            VALUES (
+                :title,
+                :user_id
+            )
+            RETURNING id, title, user_id, created_at, updated_at
         """)
 
-        with engine.begin() as connection:
+        with user_connection(user_id) as connection:
+
             result = connection.execute(
                 query,
-                {"title": title}
+                {
+                    "title": title,
+                    "user_id": UUID(str(user_id))
+                }
             )
 
             conversation = result.mappings().one()
 
         return dict(conversation)
 
-
-    def get_conversation(self, conversation_id):
+    def get_conversation(
+        self,
+        conversation_id,
+        user_id
+    ):
 
         query = text("""
-            SELECT id, title, created_at, updated_at
+            SELECT id, title, user_id, created_at, updated_at
             FROM conversations
             WHERE id = :conversation_id
+              AND user_id = :user_id
         """)
 
-        with engine.connect() as connection:
+        with user_connection(user_id) as connection:
+
             result = connection.execute(
                 query,
-                {"conversation_id": conversation_id}
+                {
+                    "conversation_id": conversation_id,
+                    "user_id": UUID(str(user_id))
+                }
             )
 
             conversation = result.mappings().first()
 
         return dict(conversation) if conversation else None
 
-
-    def update_conversation(self, conversation_id):
+    def update_conversation(
+        self,
+        conversation_id,
+        user_id
+    ):
 
         query = text("""
             UPDATE conversations
             SET updated_at = NOW()
             WHERE id = :conversation_id
+              AND user_id = :user_id
         """)
 
-        with engine.begin() as connection:
+        with user_connection(user_id) as connection:
+
             connection.execute(
                 query,
-                {"conversation_id": conversation_id}
+                {
+                    "conversation_id": conversation_id,
+                    "user_id": UUID(str(user_id))
+                }
             )
-
 
     def save_message(
         self,
         conversation_id,
+        user_id,
         role,
         content,
         sources=None
@@ -72,50 +106,87 @@ class ConversationService:
                 content,
                 sources
             )
-            VALUES (
-                :conversation_id,
+            SELECT
+                id,
                 :role,
                 :content,
                 CAST(:sources AS JSONB)
-            )
-            RETURNING id, conversation_id, role, content, sources, created_at
+            FROM conversations
+            WHERE id = :conversation_id
+              AND user_id = :user_id
+            RETURNING
+                id,
+                conversation_id,
+                role,
+                content,
+                sources,
+                created_at
         """)
 
-        import json
+        with user_connection(user_id) as connection:
 
-        with engine.begin() as connection:
             result = connection.execute(
                 query,
                 {
                     "conversation_id": conversation_id,
+                    "user_id": UUID(str(user_id)),
                     "role": role,
                     "content": content,
                     "sources": json.dumps(sources or [])
                 }
             )
 
-            message = result.mappings().one()
+            message = result.mappings().first()
 
-        self.update_conversation(conversation_id)
+            if not message:
+                raise ValueError("Conversation not found.")
+
+            connection.execute(
+                text("""
+                    UPDATE conversations
+                    SET updated_at = NOW()
+                    WHERE id = :conversation_id
+                      AND user_id = :user_id
+                """),
+                {
+                    "conversation_id": conversation_id,
+                    "user_id": UUID(str(user_id))
+                }
+            )
 
         return dict(message)
 
-
-    def get_messages(self, conversation_id, limit=20):
+    def get_messages(
+        self,
+        conversation_id,
+        user_id,
+        limit=20
+    ):
 
         query = text("""
-            SELECT id, conversation_id, role, content, sources, created_at
-            FROM messages
-            WHERE conversation_id = :conversation_id
-            ORDER BY created_at DESC, id DESC
+            SELECT
+                m.id,
+                m.conversation_id,
+                m.role,
+                m.content,
+                m.sources,
+                m.created_at
+            FROM messages m
+            INNER JOIN conversations c
+                ON m.conversation_id = c.id
+            WHERE c.id = :conversation_id
+              AND c.user_id = :user_id
+            ORDER BY m.created_at DESC, m.id DESC
             LIMIT :limit
         """)
 
-        with engine.connect() as connection:
+        with user_connection(user_id) as connection:
+
             result = connection.execute(
                 query,
                 {
                     "conversation_id": conversation_id,
+                    "user_id": UUID(str(user_id)),
                     "limit": limit
                 }
             )

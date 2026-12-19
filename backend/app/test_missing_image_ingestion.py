@@ -1,6 +1,9 @@
 from pathlib import Path
 from PIL import Image
+from sqlalchemy.orm import Session
 
+from backend.app.database import engine
+from backend.app.models import Document
 from backend.app.services.image_ingestion_service import ImageIngestionService
 
 
@@ -47,12 +50,24 @@ def main():
     print("Dimensions:", width, "x", height)
     print("Format:", image_format)
 
+    # Look up the document owner
+    with Session(engine) as session:
+        document = (
+            session.query(Document)
+            .filter(Document.id == DOCUMENT_ID)
+            .first()
+        )
+        if not document:
+            raise ValueError("Document not found.")
+        user_id = str(document.user_id)
+
     # Process ONLY this image
     ingestion_service = ImageIngestionService()
 
     result = ingestion_service.process_images(
         document_id=DOCUMENT_ID,
-        images=[image_metadata]
+        images=[image_metadata],
+        user_id=user_id
     )
 
     print("\n========== INGESTION RESULT ==========")

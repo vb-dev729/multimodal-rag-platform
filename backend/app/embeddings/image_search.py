@@ -1,11 +1,8 @@
-
 from typing import List, Dict, Optional
 from uuid import UUID
 
-from sqlalchemy.orm import Session
-
-from backend.app.database import engine
-from backend.app.models import DocumentImage
+from backend.app.database import user_session
+from backend.app.models import Document, DocumentImage
 from backend.app.embeddings.embedding_model import EmbeddingModel
 
 
@@ -19,11 +16,16 @@ class ImageSearch:
         self,
         query: str,
         top_k: int = 5,
-        document_id: Optional[str] = None
+        document_id: Optional[str] = None,
+        user_id=None
     ) -> List[Dict]:
+
         """
         Search relevant document images using
         cosine similarity between query and image embeddings.
+
+        Only images belonging to the authenticated user
+        are included in retrieval.
         """
 
         if not query or not query.strip():
@@ -32,37 +34,64 @@ class ImageSearch:
         if top_k <= 0:
             raise ValueError("top_k must be greater than zero.")
 
-        # Step 1: Generate query embedding
+        if user_id is None:
+            raise ValueError("user_id is required.")
+
+        try:
+            user_uuid = UUID(str(user_id))
+        except (ValueError, TypeError):
+            raise ValueError("Invalid user_id.")
+
+        document_uuid = None
+
+        if document_id is not None:
+
+            try:
+                document_uuid = UUID(str(document_id))
+            except (ValueError, TypeError):
+                raise ValueError("Invalid document_id.")
+
+        # STEP 1: Generate query embedding
+
         query_embedding = self.embedding_model.generate_embedding(
             query
         )
 
-        # Step 2: Calculate cosine distance
+        # STEP 2: Calculate cosine distance
+
         distance = DocumentImage.embedding.cosine_distance(
             query_embedding
         )
 
-        # Step 3: Build database query
-        with Session(engine) as session:
+        # STEP 3: Build database query
+
+        with user_session(user_uuid) as session:
 
             db_query = (
                 session.query(
                     DocumentImage,
                     distance.label("cosine_distance")
                 )
-                .filter(DocumentImage.embedding.isnot(None))
+                .join(
+                    Document,
+                    DocumentImage.document_id == Document.id
+                )
+                .filter(
+                    Document.user_id == user_uuid,
+                    DocumentImage.embedding.isnot(None)
+                )
             )
 
             # Optional document-specific search
-            if document_id:
 
-                document_uuid = UUID(document_id)
+            if document_uuid is not None:
 
                 db_query = db_query.filter(
                     DocumentImage.document_id == document_uuid
                 )
 
-            # Step 4: Retrieve most similar images
+            # STEP 4: Retrieve most similar images
+
             results = (
                 db_query
                 .order_by(distance.asc())
@@ -70,7 +99,8 @@ class ImageSearch:
                 .all()
             )
 
-            # Step 5: Format results
+            # STEP 5: Format results
+
             retrieved_images = []
 
             for image, cosine_distance in results:
@@ -78,6 +108,7 @@ class ImageSearch:
                 similarity = 1 - float(cosine_distance)
 
                 retrieved_images.append({
+
                     "image_id": image.image_id,
                     "document_id": str(image.document_id),
                     "document_name": image.document_name,
@@ -85,7 +116,11 @@ class ImageSearch:
                     "image_path": image.image_path,
                     "page_number": image.page_number,
                     "description": image.description,
-                    "similarity_score": round(similarity, 4)
+
+                    "similarity_score": round(
+                        similarity,
+                        4
+                    )
                 })
 
             return retrieved_images

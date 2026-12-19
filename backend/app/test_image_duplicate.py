@@ -1,15 +1,28 @@
 from sqlalchemy.orm import Session
 
 from backend.app.database import engine
-from backend.app.models import DocumentImage
+from backend.app.models import Document, DocumentImage
 from backend.app.services.image_store import save_images
 
 
 DOCUMENT_ID = "56d769d5-b604-4c47-807c-71c2beea698b"
 
 
-# Step 1: Retrieve an existing image
+# Step 1: Retrieve the document owner and an existing image
 with Session(engine) as session:
+
+    document = (
+        session.query(Document)
+        .filter(
+            Document.id == DOCUMENT_ID
+        )
+        .first()
+    )
+
+    if not document:
+        raise ValueError("Document not found.")
+
+    user_id = str(document.user_id)
 
     image = (
         session.query(DocumentImage)
@@ -55,7 +68,8 @@ with Session(engine) as session:
 # Step 3: Attempt to save the same image again
 result = save_images(
     document_id=DOCUMENT_ID,
-    embedded_images=[test_image]
+    embedded_images=[test_image],
+    user_id=user_id
 )
 
 

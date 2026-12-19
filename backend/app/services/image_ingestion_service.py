@@ -3,6 +3,7 @@ import time
 
 from pathlib import Path
 from typing import List, Dict
+from uuid import UUID
 
 from backend.app.services.image_caption_service import ImageCaptionService
 from backend.app.services.image_embedding_service import ImageEmbeddingService
@@ -82,8 +83,17 @@ class ImageIngestionService:
     def process_images(
         self,
         document_id: str,
-        images: List[Dict]
+        images: List[Dict],
+        user_id=None
     ) -> Dict:
+
+        if not user_id:
+            raise ValueError("User ID is required.")
+
+        try:
+            user_uuid = UUID(str(user_id))
+        except (ValueError, TypeError, AttributeError):
+            raise ValueError("Invalid user UUID.")
 
         if not images:
 
@@ -175,7 +185,8 @@ class ImageIngestionService:
 
         storage_result = save_images(
             document_id=document_id,
-            embedded_images=embedded_images
+            embedded_images=embedded_images,
+            user_id=user_uuid
         )
 
         print("Images stored successfully.")

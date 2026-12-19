@@ -43,6 +43,7 @@ with Session(engine) as session:
         )
 
     document_id = str(document.id)
+    user_id = str(document.user_id)
 
 
 print("\nDocument ID:", document_id)
@@ -100,7 +101,8 @@ image_ingestion_service = ImageIngestionService()
 
 result = image_ingestion_service.process_images(
     document_id=document_id,
-    images=images
+    images=images,
+    user_id=user_id
 )
 
 

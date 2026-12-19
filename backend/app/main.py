@@ -1,7 +1,14 @@
 import logging
+from time import perf_counter
 from uuid import UUID
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import (
+    FastAPI,
+    UploadFile,
+    File,
+    HTTPException,
+    Depends
+)
 from pydantic import BaseModel, Field
 
 from backend.app.ingestion.document_processor import process_pdf
@@ -34,6 +41,9 @@ from backend.app.services.query_decomposer import QueryDecomposer
 from backend.app.services.multi_query_retrieval import MultiQueryRetrieval
 from backend.app.services.vision_service import VisionService
 
+from backend.app.auth_routes import router as auth_router
+from backend.app.services.auth_service import get_current_user
+
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +58,9 @@ app = FastAPI(
     version="1.0.0"
 )
 
-MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
+app.include_router(auth_router)
+
+MAX_FILE_SIZE = 20 * 1024 * 1024
 
 
 # ==================================================
@@ -125,17 +137,12 @@ class ImageSearchRequest(BaseModel):
 class AskRequest(BaseModel):
     query: str = Field(min_length=1)
 
-    # Text retrieval
     top_k: int = Field(default=3, gt=0)
     candidate_k: int = Field(default=20, gt=0)
 
-    # Image retrieval
     image_top_k: int = Field(default=3, gt=0)
 
-    # Optional document filtering
     document_id: UUID | None = None
-
-    # Conversation memory
     conversation_id: UUID | None = None
 
 
@@ -167,7 +174,10 @@ def health_check():
 # ==================================================
 
 @app.post("/documents/extract")
-async def extract_document(file: UploadFile = File(...)):
+async def extract_document(
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user)
+):
 
     if not file.filename:
         raise HTTPException(
@@ -209,7 +219,10 @@ async def extract_document(file: UploadFile = File(...)):
 # ==================================================
 
 @app.post("/documents/embed")
-async def embed_document(file: UploadFile = File(...)):
+async def embed_document(
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user)
+):
 
     if not file.filename:
         raise HTTPException(
@@ -218,6 +231,7 @@ async def embed_document(file: UploadFile = File(...)):
         )
 
     try:
+
         # STEP 1: Read PDF
 
         pdf_bytes = await file.read(MAX_FILE_SIZE + 1)
@@ -242,11 +256,13 @@ async def embed_document(file: UploadFile = File(...)):
         )
 
         # STEP 4: Store document and text chunks
+        # Associate the document with the authenticated user.
 
         storage_result = save_document(
             filename=document["filename"],
             total_pages=document["total_pages"],
-            embedded_chunks=embedded_chunks
+            embedded_chunks=embedded_chunks,
+            user_id=current_user.id
         )
 
         document_id = storage_result["document_id"]
@@ -258,6 +274,7 @@ async def embed_document(file: UploadFile = File(...)):
         image_ingestion_error = None
 
         try:
+
             extracted_images = extract_images_from_pdf(
                 pdf_bytes=pdf_bytes,
                 filename=file.filename
@@ -271,14 +288,17 @@ async def embed_document(file: UploadFile = File(...)):
             # STEP 6: Caption, embed and store images
 
             if extracted_images:
+
                 image_ingestion_result = (
                     image_ingestion_service.process_images(
                         document_id=document_id,
-                        images=extracted_images
+                        images=extracted_images,
+                        user_id=current_user.id
                     )
                 )
 
             else:
+
                 image_ingestion_result = {
                     "document_id": document_id,
                     "total_images": 0,
@@ -286,6 +306,7 @@ async def embed_document(file: UploadFile = File(...)):
                 }
 
         except Exception as error:
+
             logger.exception(
                 "Image ingestion failed for document %s",
                 document_id
@@ -344,9 +365,13 @@ async def embed_document(file: UploadFile = File(...)):
 # ==================================================
 
 @app.post("/search/semantic")
-def semantic_search_endpoint(request: SearchRequest):
+def semantic_search_endpoint(
+    request: SearchRequest,
+    current_user=Depends(get_current_user)
+):
 
     try:
+
         results = semantic_search.search(
             query=request.query,
             top_k=request.top_k,
@@ -354,7 +379,8 @@ def semantic_search_endpoint(request: SearchRequest):
                 str(request.document_id)
                 if request.document_id is not None
                 else None
-            )
+            ),
+            user_id=current_user.id
         )
 
         return {
@@ -380,9 +406,13 @@ def semantic_search_endpoint(request: SearchRequest):
 # ==================================================
 
 @app.post("/search/hybrid")
-def hybrid_search_endpoint(request: SearchRequest):
+def hybrid_search_endpoint(
+    request: SearchRequest,
+    current_user=Depends(get_current_user)
+):
 
     try:
+
         results = hybrid_search.search(
             query=request.query,
             top_k=request.top_k,
@@ -390,7 +420,8 @@ def hybrid_search_endpoint(request: SearchRequest):
                 str(request.document_id)
                 if request.document_id is not None
                 else None
-            )
+            ),
+            user_id=current_user.id
         )
 
         return {
@@ -416,7 +447,10 @@ def hybrid_search_endpoint(request: SearchRequest):
 # ==================================================
 
 @app.post("/search/reranked")
-def search_reranked(request: RerankSearchRequest):
+def search_reranked(
+    request: RerankSearchRequest,
+    current_user=Depends(get_current_user)
+):
 
     if request.top_k > request.candidate_k:
         raise HTTPException(
@@ -425,7 +459,6 @@ def search_reranked(request: RerankSearchRequest):
         )
 
     try:
-        # STEP 1: Retrieve candidates
 
         candidates = hybrid_search.search(
             query=request.query,
@@ -434,10 +467,9 @@ def search_reranked(request: RerankSearchRequest):
                 str(request.document_id)
                 if request.document_id is not None
                 else None
-            )
+            ),
+            user_id=current_user.id
         )
-
-        # STEP 2: Rerank candidates
 
         results = reranker.rerank(
             query=request.query,
@@ -469,9 +501,13 @@ def search_reranked(request: RerankSearchRequest):
 # ==================================================
 
 @app.post("/search/images")
-def image_search_endpoint(request: ImageSearchRequest):
+def image_search_endpoint(
+    request: ImageSearchRequest,
+    current_user=Depends(get_current_user)
+):
 
     try:
+
         results = image_search.search_images(
             query=request.query,
             top_k=request.top_k,
@@ -479,7 +515,8 @@ def image_search_endpoint(request: ImageSearchRequest):
                 str(request.document_id)
                 if request.document_id is not None
                 else None
-            )
+            ),
+            user_id=current_user.id
         )
 
         return {
@@ -500,7 +537,10 @@ def image_search_endpoint(request: ImageSearchRequest):
 # ==================================================
 
 @app.post("/ask")
-def ask_question(request: AskRequest):
+def ask_question(
+    request: AskRequest,
+    current_user=Depends(get_current_user)
+):
 
     # ==========================================
     # REQUEST VALIDATION
@@ -518,20 +558,129 @@ def ask_question(request: AskRequest):
             detail="top_k cannot exceed candidate_k."
         )
 
+    # ==========================================
+    # LATENCY PROFILING
+    # ==========================================
+
+    total_start = perf_counter()
+
+    stage_timings = {}
+
+    def record_timing(stage_name, start_time):
+
+        elapsed = (perf_counter() - start_time) * 1000
+
+        stage_timings[stage_name] = round(
+            stage_timings.get(stage_name, 0.0) + elapsed,
+            2
+        )
+
+    def get_latency_report():
+
+        total_time = (perf_counter() - total_start) * 1000
+
+        timings = {
+            name: round(value, 2)
+            for name, value in stage_timings.items()
+        }
+
+        percentages = {
+            name: round((value / total_time) * 100, 2)
+            if total_time > 0 else 0.0
+            for name, value in timings.items()
+        }
+
+        return {
+            "total_time_ms": round(total_time, 2),
+            "total_time_seconds": round(total_time / 1000, 2),
+            "stage_timings_ms": timings,
+            "stage_percentages": percentages
+        }
+
+    # ==========================================
+    # DETAILED RETRIEVAL TIMINGS
+    # ==========================================
+
+    retrieval_timings = {
+        "dense_retrieval_ms": 0.0,
+        "sparse_retrieval_ms": 0.0,
+        "rrf_merging_ms": 0.0,
+        "sorting_ms": 0.0,
+        "hybrid_total_ms": 0.0,
+
+        "dense_breakdown": {},
+        "sparse_breakdown": {}
+    }
+
+    def collect_retrieval_timings():
+
+        current = getattr(
+            hybrid_search,
+            "last_timings_ms",
+            {}
+        ) or {}
+
+        retrieval_timings["dense_retrieval_ms"] += (
+            current.get("dense_retrieval_ms", 0.0)
+        )
+
+        retrieval_timings["sparse_retrieval_ms"] += (
+            current.get("sparse_retrieval_ms", 0.0)
+        )
+
+        retrieval_timings["rrf_merging_ms"] += (
+            current.get("rrf_merging_ms", 0.0)
+        )
+
+        retrieval_timings["sorting_ms"] += (
+            current.get("sorting_ms", 0.0)
+        )
+
+        retrieval_timings["hybrid_total_ms"] += (
+            current.get("total_ms", 0.0)
+        )
+
+        for key, value in current.get(
+            "dense_breakdown", {}
+        ).items():
+
+            retrieval_timings["dense_breakdown"][key] = (
+                retrieval_timings["dense_breakdown"].get(key, 0.0)
+                + value
+            )
+
+        for key, value in current.get(
+            "sparse_breakdown", {}
+        ).items():
+
+            retrieval_timings["sparse_breakdown"][key] = (
+                retrieval_timings["sparse_breakdown"].get(key, 0.0)
+                + value
+            )
+
     try:
+
         # ==========================================
         # STEP 1: CREATE OR RETRIEVE CONVERSATION
         # ==========================================
 
+        stage_start = perf_counter()
+
         if request.conversation_id is None:
-            conversation = conversation_service.create_conversation()
+
+            conversation = conversation_service.create_conversation(
+                user_id=current_user.id
+            )
+
             conversation_id = conversation["id"]
 
         else:
+
             conversation_id = request.conversation_id
 
             conversation = conversation_service.get_conversation(
-                conversation_id
+                conversation_id=conversation_id,
+                user_id=current_user.id
             )
 
             if not conversation:
@@ -540,32 +689,54 @@ def ask_question(request: AskRequest):
                     detail="Conversation not found."
                 )
 
+        record_timing("conversation_setup", stage_start)
+
         # ==========================================
         # STEP 2: RETRIEVE CONVERSATION HISTORY
         # ==========================================
 
+        stage_start = perf_counter()
+
         history = memory_service.get_conversation_history(
-            conversation_id
+            conversation_id=conversation_id,
+            user_id=current_user.id
+        )
+
+        record_timing(
+            "conversation_history_retrieval",
+            stage_start
         )
 
         # ==========================================
         # STEP 3: SAVE USER MESSAGE
         # ==========================================
 
+        stage_start = perf_counter()
+
         conversation_service.save_message(
             conversation_id=conversation_id,
+            user_id=current_user.id,
             role="user",
             content=request.query
+        )
+
+        record_timing(
+            "user_message_storage",
+            stage_start
         )
 
         # ==========================================
         # STEP 4: QUERY REWRITING
         # ==========================================
 
+        stage_start = perf_counter()
+
         rewritten_query = query_rewriter.rewrite_query(
             current_query=request.query,
             conversation_history=history
         )
+
+        record_timing("query_rewriting", stage_start)
 
         logger.info("Original query: %s", request.query)
         logger.info("Rewritten query: %s", rewritten_query)
@@ -579,9 +750,13 @@ def ask_question(request: AskRequest):
         # STEP 5: QUERY DECOMPOSITION
         # ==========================================
 
+        stage_start = perf_counter()
+
         subqueries = query_decomposer.decompose_query(
             rewritten_query
         )
+
+        record_timing("query_decomposition", stage_start)
 
         logger.info(
             "Generated subqueries: %s",
@@ -602,6 +777,8 @@ def ask_question(request: AskRequest):
                 subquery
             )
 
+            stage_start = perf_counter()
+
             candidates = hybrid_search.search(
                 query=subquery,
                 top_k=request.candidate_k,
@@ -609,8 +786,13 @@ def ask_question(request: AskRequest):
                     str(request.document_id)
                     if request.document_id is not None
                     else None
-                )
+                ),
+                user_id=current_user.id
             )
+
+            record_timing("hybrid_retrieval", stage_start)
+
+            collect_retrieval_timings()
 
             logger.info(
                 "Candidates retrieved for subquery %s: %s",
@@ -625,18 +807,32 @@ def ask_question(request: AskRequest):
             # STEP 7: CROSS-ENCODER RERANKING
             # ======================================
 
+            stage_start = perf_counter()
+
             reranked_results = reranker.rerank(
                 query=subquery,
                 documents=candidates,
                 top_k=request.top_k
             )
 
+            record_timing(
+                "cross_encoder_reranking",
+                stage_start
+            )
+
             # ======================================
             # STEP 8: RELEVANCE FILTERING
             # ======================================
 
+            stage_start = perf_counter()
+
             relevant_results = relevance_checker.filter_relevant(
                 reranked_results
+            )
+
+            record_timing(
+                "relevance_filtering",
+                stage_start
             )
 
             logger.info(
@@ -652,9 +848,13 @@ def ask_question(request: AskRequest):
         # STEP 9: MERGE RESULTS USING RRF
         # ==========================================
 
+        stage_start = perf_counter()
+
         merged_results = multi_query_retrieval.merge_ranked_results(
             ranked_results
         )
+
+        record_timing("rrf_merging", stage_start)
 
         relevant_text_results = merged_results
 
@@ -667,6 +867,8 @@ def ask_question(request: AskRequest):
         # STEP 10: IMAGE SEMANTIC RETRIEVAL
         # ==========================================
 
+        stage_start = perf_counter()
+
         image_results = image_search.search_images(
             query=rewritten_query,
             top_k=request.image_top_k,
@@ -674,8 +876,11 @@ def ask_question(request: AskRequest):
                 str(request.document_id)
                 if request.document_id is not None
                 else None
-            )
+            ),
+            user_id=current_user.id
         )
+
+        record_timing("image_retrieval", stage_start)
 
         logger.info(
             "Images retrieved: %s",
@@ -686,10 +891,14 @@ def ask_question(request: AskRequest):
         # STEP 11: DIRECT IMAGE UNDERSTANDING
         # ==========================================
 
+        stage_start = perf_counter()
+
         image_results = vision_service.analyze_images(
             images=image_results,
             query=rewritten_query
         )
+
+        record_timing("vision_analysis", stage_start)
 
         vision_success_count = sum(
             1
@@ -725,17 +934,26 @@ def ask_question(request: AskRequest):
                 "sufficient information to answer this question."
             )
 
+            stage_start = perf_counter()
+
             conversation_service.save_message(
                 conversation_id=conversation_id,
+                user_id=current_user.id,
                 role="assistant",
                 content=answer,
                 sources=[]
+            )
+
+            record_timing(
+                "assistant_message_storage",
+                stage_start
             )
 
             return {
                 "query": request.query,
                 "rewritten_query": rewritten_query,
                 "subqueries": subqueries,
+
                 "conversation_id": str(conversation_id),
 
                 "document_id": (
@@ -771,17 +989,24 @@ def ask_question(request: AskRequest):
                     "partially_supported_claims": 0,
                     "unsupported_claims": 0,
                     "claim_verifications": []
-                }
+                },
+
+                "retrieval_timings": retrieval_timings,
+                "latency": get_latency_report()
             }
 
         # ==========================================
         # STEP 13: BUILD MULTIMODAL CONTEXT
         # ==========================================
 
+        stage_start = perf_counter()
+
         context, sources = context_builder.build_multimodal_context(
             text_documents=relevant_text_results,
             image_documents=image_results
         )
+
+        record_timing("context_building", stage_start)
 
         logger.info(
             "Total multimodal sources: %s",
@@ -800,16 +1025,17 @@ def ask_question(request: AskRequest):
         # STEP 15: GENERATE ANSWER USING LCEL
         # ==========================================
 
+        stage_start = perf_counter()
+
         answer = rag_answer_chain.invoke(
             query=rewritten_query,
             context=context,
             history=conversation_history
         )
 
-        # IMPORTANT:
-        # Capture the provider immediately after answer generation.
-        # Grounding verification may subsequently use the same
-        # LLMService and change its last_provider attribute.
+        record_timing("answer_generation", stage_start)
+
+        # Capture provider immediately after answer generation.
 
         answer_provider = llm_service.last_provider
 
@@ -833,10 +1059,14 @@ def ask_question(request: AskRequest):
         # STEP 17: STRUCTURAL CITATION VALIDATION
         # ==========================================
 
+        stage_start = perf_counter()
+
         citation_result = citation_validator.validate(
             answer=answer,
             sources=sources
         )
+
+        record_timing("citation_validation", stage_start)
 
         logger.info(
             "Citation validation: %s",
@@ -846,6 +1076,8 @@ def ask_question(request: AskRequest):
         # ==========================================
         # STEP 18: CITATION GROUNDING VERIFICATION
         # ==========================================
+
+        stage_start = perf_counter()
 
         try:
 
@@ -873,22 +1105,54 @@ def ask_question(request: AskRequest):
                 )
             }
 
+        finally:
+
+            record_timing(
+                "citation_grounding_verification",
+                stage_start
+            )
+
         # ==========================================
         # STEP 19: SAVE ASSISTANT RESPONSE
         # ==========================================
 
+        stage_start = perf_counter()
+
         conversation_service.save_message(
             conversation_id=conversation_id,
+            user_id=current_user.id,
             role="assistant",
             content=answer,
             sources=sources
         )
 
+        record_timing(
+            "assistant_message_storage",
+            stage_start
+        )
+
         # ==========================================
-        # STEP 20: RETURN FINAL RESPONSE
+        # STEP 20: FINAL LATENCY REPORT
+        # ==========================================
+
+        latency_report = get_latency_report()
+
+        logger.info(
+            "RAG latency report: %s",
+            latency_report
+        )
+
+        logger.info(
+            "Detailed retrieval timings: %s",
+            retrieval_timings
+        )
+
+        # ==========================================
+        # STEP 21: FINAL RESPONSE
         # ==========================================
 
         return {
+
             "query": request.query,
             "rewritten_query": rewritten_query,
             "subqueries": subqueries,
@@ -903,8 +1167,6 @@ def ask_question(request: AskRequest):
 
             "answer": answer,
 
-            # Provider that generated the answer,
-            # not the provider used by the grounding checker.
             "llm_provider": answer_provider,
 
             "total_sources": len(sources),
@@ -920,7 +1182,11 @@ def ask_question(request: AskRequest):
             "sources": sources,
 
             "citation_validation": citation_result,
-            "citation_grounding": grounding_result
+            "citation_grounding": grounding_result,
+
+            "retrieval_timings": retrieval_timings,
+
+            "latency": latency_report
         }
 
     # ==========================================
@@ -961,10 +1227,15 @@ def ask_question(request: AskRequest):
 # ------------------------------------------
 
 @app.get("/documents")
-def get_all_documents():
+def get_all_documents(
+    current_user=Depends(get_current_user)
+):
 
     try:
-        documents = document_service.get_all_documents()
+
+        documents = document_service.get_all_documents(
+            user_id=current_user.id
+        )
 
         return {
             "total_documents": len(documents),
@@ -988,11 +1259,16 @@ def get_all_documents():
 # ------------------------------------------
 
 @app.get("/documents/{document_id}")
-def get_document(document_id: UUID):
+def get_document(
+    document_id: UUID,
+    current_user=Depends(get_current_user)
+):
 
     try:
+
         document = document_service.get_document(
-            document_id=document_id
+            document_id=document_id,
+            user_id=current_user.id
         )
 
         if not document:
@@ -1023,11 +1299,16 @@ def get_document(document_id: UUID):
 # ------------------------------------------
 
 @app.delete("/documents/{document_id}")
-def delete_document(document_id: UUID):
+def delete_document(
+    document_id: UUID,
+    current_user=Depends(get_current_user)
+):
 
     try:
+
         result = document_service.delete_document(
-            document_id=document_id
+            document_id=document_id,
+            user_id=current_user.id
         )
 
         if not result:

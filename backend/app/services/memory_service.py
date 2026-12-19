@@ -3,30 +3,39 @@ from backend.app.services.conversation_service import ConversationService
 
 class MemoryService:
 
-    def __init__(self, max_messages=10, max_characters=8000):
+    def __init__(
+        self,
+        max_messages=10,
+        max_characters=8000
+    ):
 
         self.conversation_service = ConversationService()
 
         self.max_messages = max_messages
         self.max_characters = max_characters
 
-    def get_conversation_history(self, conversation_id):
+    def get_conversation_history(
+        self,
+        conversation_id,
+        user_id
+    ):
 
-        # Verify that the conversation exists
+        # Verify conversation ownership
         conversation = self.conversation_service.get_conversation(
-            conversation_id
+            conversation_id,
+            user_id
         )
 
         if not conversation:
             raise ValueError("Conversation not found.")
 
-        # Retrieve recent messages
+        # Retrieve only this user's conversation messages
         messages = self.conversation_service.get_messages(
             conversation_id,
+            user_id,
             limit=self.max_messages
         )
 
-        # Keep only role and content for LLM context
         history = [
             {
                 "role": message["role"],
@@ -35,7 +44,7 @@ class MemoryService:
             for message in messages
         ]
 
-        # Limit total history size while preserving recent messages
+        # Limit total history size
         selected_history = []
         total_characters = 0
 

@@ -31,3 +31,31 @@ for rank, result in enumerate(results, start=1):
     print("Text:", result["text"])
 
     print("-" * 70)
+
+print("\n========== RETRIEVAL LATENCY REPORT ==========")
+
+timings = hybrid_search.last_timings_ms
+
+print("\nDENSE RETRIEVAL")
+
+for key, value in timings["dense_breakdown"].items():
+     print(f"{key}: {value:.3f} ms")
+
+print(f"Total Dense Retrieval: {timings['dense_retrieval_ms']:.3f} ms")
+
+
+print("\nSPARSE RETRIEVAL")
+
+for key, value in timings["sparse_breakdown"].items():
+     print(f"{key}: {value:.3f} ms")
+
+print(f"Total Sparse Retrieval: {timings['sparse_retrieval_ms']:.3f} ms")
+
+
+print("\nHYBRID RETRIEVAL")
+
+print(f"RRF Merging: {timings['rrf_merging_ms']:.3f} ms")
+print(f"Sorting: {timings['sorting_ms']:.3f} ms")
+print(f"Total Hybrid Retrieval: {timings['total_ms']:.3f} ms")
+
+print("\n==============================================")   

@@ -3,9 +3,8 @@ from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import func, select, delete
-from sqlalchemy.orm import Session
 
-from backend.app.database import engine
+from backend.app.database import user_session
 from backend.app.models import (
     Document,
     DocumentChunk,
@@ -24,9 +23,14 @@ class DocumentService:
     # LIST ALL DOCUMENTS
     # ------------------------------------------
 
-    def get_all_documents(self):
+    def get_all_documents(self, user_id):
 
-        with Session(engine) as session:
+        if user_id is None:
+            raise ValueError("user_id is required.")
+
+        user_uuid = UUID(str(user_id))
+
+        with user_session(user_uuid) as session:
 
             chunk_counts = (
                 select(
@@ -64,6 +68,9 @@ class DocumentService:
                     image_counts,
                     Document.id == image_counts.c.document_id
                 )
+                .where(
+                    Document.user_id == user_uuid
+                )
                 .order_by(Document.created_at.desc())
             )
 
@@ -74,11 +81,13 @@ class DocumentService:
             for document, total_chunks, total_images in results:
 
                 documents.append({
+
                     "document_id": str(document.id),
                     "filename": document.filename,
                     "total_pages": document.total_pages,
                     "total_chunks": total_chunks,
                     "total_images": total_images,
+
                     "created_at": (
                         document.created_at.isoformat()
                         if document.created_at
@@ -92,11 +101,23 @@ class DocumentService:
     # GET DOCUMENT DETAILS
     # ------------------------------------------
 
-    def get_document(self, document_id: UUID):
+    def get_document(self, document_id: UUID, user_id):
 
-        with Session(engine) as session:
+        if user_id is None:
+            raise ValueError("user_id is required.")
 
-            document = session.get(Document, document_id)
+        user_uuid = UUID(str(user_id))
+
+        with user_session(user_uuid) as session:
+
+            document = (
+                session.query(Document)
+                .filter(
+                    Document.id == document_id,
+                    Document.user_id == user_uuid
+                )
+                .first()
+            )
 
             if not document:
                 return None
@@ -118,11 +139,13 @@ class DocumentService:
             )
 
             return {
+
                 "document_id": str(document.id),
                 "filename": document.filename,
                 "total_pages": document.total_pages,
                 "total_chunks": total_chunks,
                 "total_images": total_images,
+
                 "created_at": (
                     document.created_at.isoformat()
                     if document.created_at
@@ -134,18 +157,33 @@ class DocumentService:
     # DELETE DOCUMENT
     # ------------------------------------------
 
-    def delete_document(self, document_id: UUID):
+    def delete_document(self, document_id: UUID, user_id):
 
-        with Session(engine) as session:
+        if user_id is None:
+            raise ValueError("user_id is required.")
+
+        user_uuid = UUID(str(user_id))
+
+        with user_session(user_uuid) as session:
 
             try:
 
-                document = session.get(Document, document_id)
+                # Retrieve only a document owned by this user.
+
+                document = (
+                    session.query(Document)
+                    .filter(
+                        Document.id == document_id,
+                        Document.user_id == user_uuid
+                    )
+                    .first()
+                )
 
                 if not document:
                     return None
 
-                # Preserve image paths before deleting DB records
+                # Preserve image paths before deleting DB records.
+
                 image_paths = (
                     session.query(DocumentImage.image_path)
                     .filter(
@@ -156,33 +194,41 @@ class DocumentService:
 
                 filename = document.filename
 
-                # Delete image records
+                # Delete image records.
+
                 session.execute(
                     delete(DocumentImage).where(
                         DocumentImage.document_id == document_id
                     )
                 )
 
-                # Delete text chunks
+                # Delete text chunks.
+
                 session.execute(
                     delete(DocumentChunk).where(
                         DocumentChunk.document_id == document_id
                     )
                 )
 
-                # Delete document metadata
+                # Delete document metadata.
+
                 session.delete(document)
 
-                # Commit all database changes together
+                # Commit all database changes together.
+
                 session.commit()
 
-                # Remove extracted image files after DB commit
+                # Remove extracted image files after DB commit.
+
                 deleted_files = 0
 
                 project_root = Path(__file__).resolve().parents[3]
 
                 storage_root = (
-                    project_root / "backend" / "storage" / "extracted_images"
+                    project_root
+                    / "backend"
+                    / "storage"
+                    / "extracted_images"
                 ).resolve()
 
                 for row in image_paths:
@@ -199,12 +245,15 @@ class DocumentService:
 
                     image_path = image_path.resolve()
 
-                    # Security: never delete outside extracted_images
+                    # Security: never delete outside extracted_images.
+
                     if not image_path.is_relative_to(storage_root):
+
                         logger.warning(
                             "Skipping image outside storage directory: %s",
                             image_path
                         )
+
                         continue
 
                     if image_path.is_file():
@@ -213,6 +262,7 @@ class DocumentService:
                         deleted_files += 1
 
                 return {
+
                     "document_id": str(document_id),
                     "filename": filename,
                     "deleted_image_files": deleted_files,

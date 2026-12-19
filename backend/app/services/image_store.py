@@ -1,35 +1,62 @@
 import uuid
 
-from sqlalchemy.orm import Session
 from sqlalchemy.dialects.postgresql import insert
 
-from backend.app.database import engine
-from backend.app.models import DocumentImage
+from backend.app.database import user_session
+from backend.app.models import Document, DocumentImage
 
 
 def save_images(
     document_id: str,
-    embedded_images: list
+    embedded_images: list,
+    user_id=None
 ):
     """
     Save image metadata, descriptions and embeddings.
+
+    Verifies that the target document belongs to the
+    authenticated user before inserting or updating images.
 
     If an image already exists for the same document
     and filename, update the existing record.
     """
 
+    if not user_id:
+        raise ValueError("User ID is required.")
+
+    try:
+        user_uuid = uuid.UUID(str(user_id))
+    except (ValueError, TypeError, AttributeError):
+        raise ValueError("Invalid user UUID.")
+
+    try:
+        document_uuid = uuid.UUID(str(document_id))
+    except (ValueError, TypeError, AttributeError):
+        raise ValueError("Invalid document UUID.")
+
     if not embedded_images:
         return {
-            "document_id": document_id,
+            "document_id": str(document_uuid),
             "total_images": 0,
             "status": "no_images_to_store"
         }
 
-    document_uuid = uuid.UUID(document_id)
-
-    with Session(engine) as session:
+    with user_session(user_uuid) as session:
 
         try:
+
+            # Verify document exists and belongs to the authenticated user
+            document = (
+                session.query(Document)
+                .filter(
+                    Document.id == document_uuid,
+                    Document.user_id == user_uuid
+                )
+                .first()
+            )
+
+            if not document:
+                raise ValueError("Document not found or access denied.")
 
             inserted_or_updated = 0
 

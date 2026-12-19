@@ -39,6 +39,13 @@ class Document(Base):
         default=uuid.uuid4
     )
 
+    # Supabase authenticated user's UUID
+    user_id = Column(
+        Uuid(as_uuid=True),
+        nullable=False,
+        index=True
+    )
+
     filename = Column(Text, nullable=False)
 
     total_pages = Column(Integer)
@@ -100,7 +107,7 @@ class DocumentChunk(Base):
         server_default=func.now()
     )
 
-    # Correct relationship with Document
+    # Relationship with Document
     document = relationship(
         "Document",
         back_populates="chunks"
@@ -169,7 +176,7 @@ class DocumentImage(Base):
         server_default=func.now()
     )
 
-    # Correct relationship with Document
+    # Relationship with Document
     document = relationship(
         "Document",
         back_populates="images"
