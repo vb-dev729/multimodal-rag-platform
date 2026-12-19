@@ -1,13 +1,14 @@
 import pymupdf
 import os
 import re
+import tempfile
 import uuid
 
 
 def extract_images_from_pdf(
     pdf_bytes: bytes,
     filename: str,
-    output_dir: str = "backend/storage/extracted_images"
+    output_dir: str | None = None
 ):
 
     document = pymupdf.open(
@@ -21,15 +22,19 @@ def extract_images_from_pdf(
         os.path.splitext(filename)[0]
     )
 
-    document_folder = os.path.join(
-        output_dir,
-        f"{safe_filename}_{uuid.uuid4().hex[:8]}"
-    )
-
-    os.makedirs(
-        document_folder,
-        exist_ok=True
-    )
+    if output_dir is None:
+        document_folder = tempfile.mkdtemp(
+            prefix=f"contextiq_{safe_filename}_"
+        )
+    else:
+        document_folder = os.path.join(
+            output_dir,
+            f"{safe_filename}_{uuid.uuid4().hex[:8]}"
+        )
+        os.makedirs(
+            document_folder,
+            exist_ok=True
+        )
 
     extracted_images = []
 

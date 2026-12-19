@@ -1,9 +1,16 @@
+from pathlib import Path
+from typing import Optional
 import uuid
 
 from sqlalchemy.dialects.postgresql import insert
 
 from backend.app.database import user_session
 from backend.app.models import Document, DocumentImage
+from backend.app.services.storage_service import (
+    SupabaseStorageService,
+    guess_image_mime_type,
+    is_legacy_local_path,
+)
 
 
 def save_images(
@@ -123,3 +130,90 @@ def save_images(
             session.rollback()
 
             raise
+
+
+def get_owned_image_data(
+    image_id: uuid.UUID,
+    user_id,
+    access_token: Optional[str] = None
+):
+    """
+    Retrieve an image's bytes and MIME type only if its associated document
+    belongs to the authenticated user.
+
+    Supports Supabase Storage object keys (primary) as well as legacy local
+    paths under backend/storage/extracted_images.
+    Returns (bytes, media_type) or None if not found / unauthorized.
+    """
+    if not user_id:
+        raise ValueError("User ID is required.")
+
+    user_uuid = uuid.UUID(str(user_id))
+    image_id_str = str(uuid.UUID(str(image_id)))
+
+    with user_session(user_uuid) as session:
+        row = (
+            session.query(
+                DocumentImage.image_path,
+                DocumentImage.format,
+                DocumentImage.image_filename,
+            )
+            .join(
+                Document,
+                DocumentImage.document_id == Document.id
+            )
+            .filter(
+                DocumentImage.image_id == image_id_str,
+                DocumentImage.document_id.isnot(None),
+                Document.user_id == user_uuid
+            )
+            .first()
+        )
+
+    if not row or not row[0]:
+        return None
+
+    raw_path, image_format, image_filename = row[0], row[1], row[2]
+    media_type = guess_image_mime_type(
+        image_filename or raw_path,
+        image_format
+    )
+
+    # Legacy local filesystem fallback for pre-migration records
+    if is_legacy_local_path(raw_path):
+        project_root = Path(__file__).resolve().parents[3]
+        storage_root = (
+            project_root
+            / "backend"
+            / "storage"
+            / "extracted_images"
+        ).resolve()
+
+        resolved_path = Path(raw_path)
+        if not resolved_path.is_absolute():
+            resolved_path = project_root / resolved_path
+        resolved_path = resolved_path.resolve()
+
+        if not resolved_path.is_relative_to(storage_root):
+            return None
+
+        if not resolved_path.is_file():
+            return None
+
+        return resolved_path.read_bytes(), media_type
+
+    # Supabase Storage retrieval
+    if not access_token:
+        return None
+
+    try:
+        storage_service = SupabaseStorageService()
+        image_bytes = storage_service.download_bytes(
+            access_token=access_token,
+            object_path=raw_path,
+        )
+        if not image_bytes:
+            return None
+        return image_bytes, media_type
+    except Exception:
+        return None

@@ -4,11 +4,17 @@ import logging
 import time
 
 from pathlib import Path
-from typing import List, Dict
+from typing import Dict, List, Optional
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
+from backend.app.services.storage_service import (
+    SupabaseStorageService,
+    guess_image_mime_type,
+    is_legacy_local_path,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -84,35 +90,50 @@ class VisionService:
         self,
         image_path: str,
         query: str,
-        description: str = ""
+        description: str = "",
+        access_token: Optional[str] = None
     ) -> str:
 
         # ------------------------------------------
         # STEP 1: LOAD ORIGINAL IMAGE
         # ------------------------------------------
 
-        resolved_path = self.resolve_image_path(
-            image_path
-        )
-
-        image_bytes = resolved_path.read_bytes()
-
-        image_format = resolved_path.suffix.lower()
-
-        mime_types = {
-            ".jpg": "image/jpeg",
-            ".jpeg": "image/jpeg",
-            ".png": "image/png",
-            ".webp": "image/webp"
-        }
-
-        mime_type = mime_types.get(image_format)
-
-        if not mime_type:
-
-            raise ValueError(
-                f"Unsupported image format: {image_format}"
+        if is_legacy_local_path(image_path):
+            resolved_path = self.resolve_image_path(
+                image_path
             )
+            image_bytes = resolved_path.read_bytes()
+            image_name = resolved_path.name
+            image_format = resolved_path.suffix.lower()
+
+            mime_types = {
+                ".jpg": "image/jpeg",
+                ".jpeg": "image/jpeg",
+                ".png": "image/png",
+                ".webp": "image/webp"
+            }
+
+            mime_type = mime_types.get(image_format)
+            if not mime_type:
+                raise ValueError(
+                    f"Unsupported image format: {image_format}"
+                )
+        else:
+            if not access_token:
+                raise ValueError(
+                    "Access token is required to load image from Storage."
+                )
+            storage_service = SupabaseStorageService()
+            image_bytes = storage_service.download_bytes(
+                access_token=access_token,
+                object_path=image_path,
+            )
+            image_name = Path(image_path).name
+            mime_type = guess_image_mime_type(image_name)
+            if not mime_type.startswith("image/"):
+                raise ValueError(
+                    f"Unsupported image format: {image_name}"
+                )
 
         # ------------------------------------------
         # STEP 2: CONVERT IMAGE INTO GEMINI PART
@@ -244,7 +265,7 @@ Return only the visual analysis.
 
                 logger.error(
                     "Gemini Vision failed for %s after attempt %s: %s",
-                    resolved_path.name,
+                    image_name,
                     attempt,
                     error
                 )
@@ -262,7 +283,8 @@ Return only the visual analysis.
     def analyze_images(
         self,
         images: List[Dict],
-        query: str
+        query: str,
+        access_token: Optional[str] = None
     ) -> List[Dict]:
 
         if not images:
@@ -289,7 +311,8 @@ Return only the visual analysis.
                     description=image.get(
                         "description",
                         ""
-                    )
+                    ),
+                    access_token=access_token
                 )
 
                 analyzed_images.append({

@@ -1,5 +1,6 @@
 import logging
 from pathlib import Path
+from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import func, select, delete
@@ -9,6 +10,10 @@ from backend.app.models import (
     Document,
     DocumentChunk,
     DocumentImage
+)
+from backend.app.services.storage_service import (
+    SupabaseStorageService,
+    is_legacy_local_path,
 )
 
 logger = logging.getLogger(__name__)
@@ -157,7 +162,12 @@ class DocumentService:
     # DELETE DOCUMENT
     # ------------------------------------------
 
-    def delete_document(self, document_id: UUID, user_id):
+    def delete_document(
+        self,
+        document_id: UUID,
+        user_id,
+        access_token: Optional[str] = None
+    ):
 
         if user_id is None:
             raise ValueError("user_id is required.")
@@ -218,9 +228,43 @@ class DocumentService:
 
                 session.commit()
 
-                # Remove extracted image files after DB commit.
+                # Remove Storage objects and any legacy local files after DB commit.
 
-                deleted_files = 0
+                storage_keys = []
+                legacy_paths = []
+
+                for row in image_paths:
+                    raw_path = row[0]
+                    if not raw_path:
+                        continue
+                    if is_legacy_local_path(raw_path):
+                        legacy_paths.append(raw_path)
+                    else:
+                        storage_keys.append(raw_path)
+
+                storage_delete_result = {
+                    "deleted": [],
+                    "failed": [],
+                    "skipped": []
+                }
+
+                if storage_keys:
+                    if access_token:
+                        storage_service = SupabaseStorageService()
+                        expected_prefix = f"{user_uuid}/{document_id}/"
+                        storage_delete_result = storage_service.delete_objects(
+                            access_token=access_token,
+                            object_paths=storage_keys,
+                            expected_prefix=expected_prefix
+                        )
+                    else:
+                        logger.warning(
+                            "Access token not provided; skipped Storage cleanup for document %s.",
+                            document_id
+                        )
+                        storage_delete_result["failed"] = storage_keys
+
+                deleted_files = len(storage_delete_result["deleted"])
 
                 project_root = Path(__file__).resolve().parents[3]
 
@@ -231,12 +275,7 @@ class DocumentService:
                     / "extracted_images"
                 ).resolve()
 
-                for row in image_paths:
-
-                    raw_path = row[0]
-
-                    if not raw_path:
-                        continue
+                for raw_path in legacy_paths:
 
                     image_path = Path(raw_path)
 
@@ -266,6 +305,7 @@ class DocumentService:
                     "document_id": str(document_id),
                     "filename": filename,
                     "deleted_image_files": deleted_files,
+                    "storage_cleanup": storage_delete_result,
                     "status": "deleted_successfully"
                 }
 

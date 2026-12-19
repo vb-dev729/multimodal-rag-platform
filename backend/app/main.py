@@ -1,4 +1,5 @@
 import logging
+import os
 from time import perf_counter
 from uuid import UUID
 
@@ -9,6 +10,8 @@ from fastapi import (
     HTTPException,
     Depends
 )
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from backend.app.ingestion.document_processor import process_pdf
@@ -23,6 +26,7 @@ from backend.app.embeddings.image_search import ImageSearch
 from backend.app.services.document_store import save_document
 from backend.app.services.document_service import DocumentService
 from backend.app.services.image_ingestion_service import ImageIngestionService
+from backend.app.services.image_store import get_owned_image_data
 
 from backend.app.services.context_builder import ContextBuilder
 from backend.app.services.prompt_builder import PromptBuilder
@@ -42,7 +46,7 @@ from backend.app.services.multi_query_retrieval import MultiQueryRetrieval
 from backend.app.services.vision_service import VisionService
 
 from backend.app.auth_routes import router as auth_router
-from backend.app.services.auth_service import get_current_user
+from backend.app.services.auth_service import get_access_token, get_current_user
 
 
 logger = logging.getLogger(__name__)
@@ -56,6 +60,25 @@ app = FastAPI(
     title="Multimodal RAG Platform",
     description="AI-powered document intelligence platform",
     version="1.0.0"
+)
+
+default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+extra_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip() and origin.strip() != "*"
+]
+allowed_origins = list(dict.fromkeys([*default_origins, *extra_origins]))
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(auth_router)
@@ -221,7 +244,8 @@ async def extract_document(
 @app.post("/documents/embed")
 async def embed_document(
     file: UploadFile = File(...),
-    current_user=Depends(get_current_user)
+    current_user=Depends(get_current_user),
+    access_token: str = Depends(get_access_token)
 ):
 
     if not file.filename:
@@ -293,7 +317,8 @@ async def embed_document(
                     image_ingestion_service.process_images(
                         document_id=document_id,
                         images=extracted_images,
-                        user_id=current_user.id
+                        user_id=current_user.id,
+                        access_token=access_token
                     )
                 )
 
@@ -539,7 +564,8 @@ def image_search_endpoint(
 @app.post("/ask")
 def ask_question(
     request: AskRequest,
-    current_user=Depends(get_current_user)
+    current_user=Depends(get_current_user),
+    access_token: str = Depends(get_access_token)
 ):
 
     # ==========================================
@@ -895,7 +921,8 @@ def ask_question(
 
         image_results = vision_service.analyze_images(
             images=image_results,
-            query=rewritten_query
+            query=rewritten_query,
+            access_token=access_token
         )
 
         record_timing("vision_analysis", stage_start)
@@ -1301,14 +1328,16 @@ def get_document(
 @app.delete("/documents/{document_id}")
 def delete_document(
     document_id: UUID,
-    current_user=Depends(get_current_user)
+    current_user=Depends(get_current_user),
+    access_token: str = Depends(get_access_token)
 ):
 
     try:
 
         result = document_service.delete_document(
             document_id=document_id,
-            user_id=current_user.id
+            user_id=current_user.id,
+            access_token=access_token
         )
 
         if not result:
@@ -1331,4 +1360,136 @@ def delete_document(
         raise HTTPException(
             status_code=500,
             detail="Failed to delete document."
+        )
+
+
+# ==================================================
+# CONVERSATION HISTORY
+# ==================================================
+
+@app.get("/conversations")
+def list_conversations(
+    current_user=Depends(get_current_user)
+):
+
+    try:
+        conversations = conversation_service.list_conversations(
+            user_id=current_user.id
+        )
+        return {
+            "total_conversations": len(conversations),
+            "conversations": conversations
+        }
+    except Exception:
+        logger.exception("Failed to list conversations")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve conversations."
+        )
+
+
+@app.get("/conversations/{conversation_id}/messages")
+def get_conversation_messages(
+    conversation_id: UUID,
+    current_user=Depends(get_current_user)
+):
+
+    try:
+        conversation = conversation_service.get_conversation(
+            conversation_id=conversation_id,
+            user_id=current_user.id
+        )
+        if not conversation:
+            raise HTTPException(
+                status_code=404,
+                detail="Conversation not found."
+            )
+
+        messages = conversation_service.get_messages(
+            conversation_id=conversation_id,
+            user_id=current_user.id,
+            limit=100
+        )
+
+        return {
+            "conversation": conversation,
+            "total_messages": len(messages),
+            "messages": messages
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to retrieve conversation messages")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve conversation messages."
+        )
+
+
+@app.delete("/conversations/{conversation_id}")
+def delete_conversation(
+    conversation_id: UUID,
+    current_user=Depends(get_current_user)
+):
+
+    try:
+        deleted = conversation_service.delete_conversation(
+            conversation_id=conversation_id,
+            user_id=current_user.id
+        )
+        if not deleted:
+            raise HTTPException(
+                status_code=404,
+                detail="Conversation not found."
+            )
+
+        return {
+            "conversation_id": str(conversation_id),
+            "status": "deleted_successfully"
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to delete conversation")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete conversation."
+        )
+
+
+# ==================================================
+# SECURE IMAGE SERVING
+# ==================================================
+
+@app.get("/images/{image_id}")
+def get_image(
+    image_id: UUID,
+    current_user=Depends(get_current_user),
+    access_token: str = Depends(get_access_token)
+):
+
+    try:
+        image_info = get_owned_image_data(
+            image_id=image_id,
+            user_id=current_user.id,
+            access_token=access_token
+        )
+        if not image_info:
+            raise HTTPException(
+                status_code=404,
+                detail="Image not found."
+            )
+
+        image_bytes, media_type = image_info
+        return Response(
+            content=image_bytes,
+            media_type=media_type
+        )
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to serve image")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve image."
         )

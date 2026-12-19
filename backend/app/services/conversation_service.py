@@ -197,3 +197,75 @@ class ConversationService:
             ]
 
         return list(reversed(messages))
+
+    def list_conversations(
+        self,
+        user_id,
+        limit=50
+    ):
+
+        query = text("""
+            SELECT
+                c.id AS conversation_id,
+                c.title,
+                c.created_at,
+                c.updated_at,
+                COUNT(m.id)::int AS message_count,
+                (
+                    SELECT m2.content
+                    FROM messages m2
+                    WHERE m2.conversation_id = c.id
+                      AND m2.role = 'user'
+                    ORDER BY m2.created_at ASC, m2.id ASC
+                    LIMIT 1
+                ) AS first_message
+            FROM conversations c
+            LEFT JOIN messages m
+                ON m.conversation_id = c.id
+            WHERE c.user_id = :user_id
+            GROUP BY c.id, c.title, c.created_at, c.updated_at
+            ORDER BY COALESCE(c.updated_at, c.created_at) DESC
+            LIMIT :limit
+        """)
+
+        with user_connection(user_id) as connection:
+
+            result = connection.execute(
+                query,
+                {
+                    "user_id": UUID(str(user_id)),
+                    "limit": limit
+                }
+            )
+
+            return [
+                dict(row)
+                for row in result.mappings().all()
+            ]
+
+    def delete_conversation(
+        self,
+        conversation_id,
+        user_id
+    ):
+
+        query = text("""
+            DELETE FROM conversations
+            WHERE id = :conversation_id
+              AND user_id = :user_id
+            RETURNING id
+        """)
+
+        with user_connection(user_id) as connection:
+
+            result = connection.execute(
+                query,
+                {
+                    "conversation_id": conversation_id,
+                    "user_id": UUID(str(user_id))
+                }
+            )
+
+            deleted = result.mappings().first()
+
+        return deleted is not None

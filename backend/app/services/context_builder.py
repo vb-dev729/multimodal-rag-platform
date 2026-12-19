@@ -135,13 +135,20 @@ Query-Specific Visual Analysis:
 
             context_parts.append(source.strip())
 
+            image_id = image.get("image_id")
+
             sources.append({
                 "source": source_id,
                 "source_type": "image",
                 "document_name": image["document_name"],
                 "page_number": image["page_number"],
-                "image_id": image["image_id"],
-                "image_filename": image["filename"]
+                "image_id": image_id,
+                "image_filename": image["filename"],
+                **(
+                    {"image_url": f"/images/{image_id}"}
+                    if image_id
+                    else {}
+                )
             })
 
             source_index += 1

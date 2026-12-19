@@ -155,6 +155,8 @@ class DocumentImage(Base):
 
     image_filename = Column(Text, nullable=False)
 
+    # Supabase Storage object key (<user_uuid>/<document_uuid>/<unique_filename>)
+    # or legacy local filesystem path for older records
     image_path = Column(Text)
 
     image_index = Column(Integer)

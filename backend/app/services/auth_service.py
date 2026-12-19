@@ -133,3 +133,15 @@ def get_current_user(
         )
 
     return user
+
+
+def get_access_token(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+) -> str:
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication token is missing.",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+    return credentials.credentials

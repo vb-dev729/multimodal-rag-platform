@@ -41,3 +41,12 @@ tmp/
 
 # Local SQL execution files containing generated passwords
 *.local.sql
+
+# Generated document data
+backend/storage/extracted_images/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
